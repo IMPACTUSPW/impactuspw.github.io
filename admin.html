@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Liberar pedidos · IMPACTUSPW</title>
+<link rel="icon" href="img/logo.jpg">
+<style>
+body{margin:0;padding:40px 5%;background:#0a0a0e;color:#eceae4;font-family:Inter,system-ui,sans-serif;line-height:1.55}
+main{max-width:560px;margin:0 auto}h1{color:#f4d68a}a{color:#e8c26a}
+input{display:block;width:100%;box-sizing:border-box;margin:6px 0 14px;padding:14px;border-radius:8px;border:1px solid #b8934a;background:#14110d;color:#eceae4;font-size:16px}
+button{padding:13px 26px;border-radius:8px;border:0;background:#f4d68a;color:#16120a;font-weight:800;font-size:15px;cursor:pointer}
+button:disabled{opacity:.6}li{list-style:none;margin:12px 0;padding:14px;border:1px solid #383128;border-radius:10px;overflow-wrap:anywhere}ul{padding:0}
+</style>
+</head>
+<body>
+<main>
+<p><a href="./">← Voltar ao site</a></p>
+<h1>Liberar pedidos</h1>
+<form id="f">
+<label>Senha de administrador<input id="token" type="password" required autocomplete="current-password"></label>
+<button>VER PEDIDOS</button>
+<p id="msg" role="status"></p>
+</form>
+<ul id="lista"></ul>
+</main>
+<script>
+const API='https://impactus-premium.phelipebittencourt001.workers.dev', $=id=>document.getElementById(id);
+const NOMES={"9": "Efeito da Ira", "6": "Efeito do Stun", "8": "Efeito do Sono", "7": "Efeito de Travar", "10": "Bolhas de ataque e defesa", "1": "HP total e em %", "2": "Sinalizador de líder e alvo", "12": "Alcance das torres da TW", "11": "Sinalizador da catapulta", "20": "Mapa mundo com World Boss", "15": "Teleporte com Volta ao Mundo", "18": "Mapa da Frost", "16": "Mapa das Feras Sombrias", "17": "Palácio dos Dragões", "19": "Mapa da TW", "3": "Radar ampliado", "4": "Posição dos botões novos", "5": "Moldura minimalista", "14": "Ícones de macros", "13": "Pets principais"};
+const auth=()=>({Authorization:'Bearer '+$('token').value,'Content-Type':'application/json'});
+async function api(rota,opts={}){const r=await fetch(API+rota,{...opts,headers:auth()});const d=await r.json();if(!r.ok)throw new Error(d.erro||r.status);return d;}
+// dados dos pedidos vêm do público: sempre textContent, nunca innerHTML
+async function listar(){$('lista').textContent='';
+  try{const {pedidos}=await api('/pedidos');
+    $('msg').textContent=pedidos.length?pedidos.length+' aguardando':'Nenhum pedido aguardando.';
+    for(const p of pedidos){const li=document.createElement('li'),t=document.createElement('p'),b=document.createElement('button');
+      let ops;try{ops=JSON.parse(p.opcoes).map(n=>NOMES[n]||'opção '+n).join(', ');}catch{ops=p.opcoes;}
+      t.textContent=p.codigo+' · '+p.email+' · '+ops;b.textContent='AUTORIZAR';
+      b.onclick=async()=>{if(!confirm('Liberar '+p.codigo+' para '+p.email+'?'))return;b.disabled=true;
+        try{await api('/autorizar',{method:'POST',body:JSON.stringify({codigo:p.codigo})});listar();}
+        catch(err){$('msg').textContent='Não deu certo: '+err.message;b.disabled=false;}};
+      li.append(t,b);$('lista').append(li);}
+  }catch(err){$('msg').textContent='Não deu certo: '+err.message;}}
+$('f').addEventListener('submit',e=>{e.preventDefault();listar();});
+</script>
+</body>
+</html>
