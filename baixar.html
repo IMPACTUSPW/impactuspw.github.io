@@ -18,26 +18,8 @@ button:disabled{opacity:.6}li{list-style:none;margin:12px 0;padding:14px;border:
 <main>
 <p><a href="./">← Voltar ao site</a></p>
 <h1>Baixar a Premium</h1>
-<form id="f">
-<label>E-mail usado no pedido<input id="email" type="email" required autocomplete="email"></label>
-<label>Código<input id="codigo" required maxlength="8" autocomplete="off"></label>
-<button id="b">BAIXAR</button>
-<p id="msg" role="status"></p>
-</form>
+<p>O instalador agora é enviado pelo WhatsApp, depois que o seu pedido é liberado.</p>
+<p><a href="https://wa.me/5521991379752">Falar no WhatsApp</a></p>
 </main>
-<script>
-const API='https://impactus-premium.phelipebittencourt001.workers.dev', $=id=>document.getElementById(id);
-$('f').addEventListener('submit',async e=>{e.preventDefault();
-  $('b').disabled=true;$('msg').textContent='Montando o instalador, aguarde...';
-  try{
-    const q=new URLSearchParams({codigo:$('codigo').value.trim(),email:$('email').value.trim()});
-    const r=await fetch(API+'/baixar?'+q);
-    if(!r.ok){const d=await r.json().catch(()=>({}));throw new Error(d.erro||'erro '+r.status+' no servidor');}
-    const a=document.createElement('a');a.href=URL.createObjectURL(await r.blob());
-    a.download='Instalador interface IMPACTUSPW premium.exe';a.click();
-    $('msg').textContent='Download iniciado.';
-  }catch(err){$('msg').textContent='Não deu certo: '+err.message;}
-  $('b').disabled=false;});
-</script>
 </body>
 </html>

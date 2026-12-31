@@ -18,6 +18,8 @@ button:disabled{opacity:.6}li{list-style:none;margin:12px 0;padding:14px;border:
 <main>
 <p><a href="./">← Voltar ao site</a></p>
 <h1>Liberar pedidos</h1>
+<p><button type="button" id="origem">PASTA DOS PACOTES</button> <span id="nomeOrigem">não escolhida</span></p>
+<p><button type="button" id="destino">PASTA DE DESTINO</button> <span id="nomeDestino">não escolhida (vai para Downloads)</span></p>
 <form id="f">
 <label>Senha de administrador<input id="token" type="password" required autocomplete="current-password"></label>
 <button>VER PEDIDOS</button>
@@ -30,17 +32,51 @@ const API='https://impactus-premium.phelipebittencourt001.workers.dev', $=id=>do
 const NOMES={"9": "Efeito da Ira", "6": "Efeito do Stun", "8": "Efeito do Sono", "7": "Efeito de Travar", "10": "Bolhas de ataque e defesa", "1": "HP total e em %", "2": "Sinalizador de líder e alvo", "12": "Alcance das torres da TW", "11": "Sinalizador da catapulta", "20": "Mapa mundo com World Boss", "15": "Teleporte com Volta ao Mundo", "18": "Mapa da Frost", "16": "Mapa das Feras Sombrias", "17": "Palácio dos Dragões", "19": "Mapa da TW", "3": "Radar ampliado", "4": "Posição dos botões novos", "5": "Moldura minimalista", "14": "Ícones de macros", "13": "Pets principais"};
 const auth=()=>({Authorization:'Bearer '+$('token').value,'Content-Type':'application/json'});
 async function api(rota,opts={}){const r=await fetch(API+rota,{...opts,headers:auth()});const d=await r.json();if(!r.ok)throw new Error(d.erro||r.status);return d;}
+// pastas escolhidas ficam lembradas neste navegador
+const pastas={}, ROTULO={origem:'nomeOrigem',destino:'nomeDestino'};
+const banco=()=>new Promise((ok,no)=>{const r=indexedDB.open('impactus',1);r.onupgradeneeded=()=>r.result.createObjectStore('pastas');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);});
+function mostrar(k){$(ROTULO[k]).textContent=pastas[k].name;}
+for(const k of ['origem','destino']){
+  banco().then(db=>{const r=db.transaction('pastas').objectStore('pastas').get(k);r.onsuccess=()=>{if(r.result&&!pastas[k]){pastas[k]=r.result;mostrar(k);}};}).catch(()=>{});
+  $(k).onclick=async()=>{
+    if(!window.showDirectoryPicker){$('msg').textContent='Use o Chrome ou o Edge no computador.';return;}
+    try{pastas[k]=await showDirectoryPicker({id:k,mode:k==='destino'?'readwrite':'read'});mostrar(k);
+      const db=await banco();db.transaction('pastas','readwrite').objectStore('pastas').put(pastas[k],k);}catch(e){if(e.name!=='AbortError')$('msg').textContent='Não deu certo: '+e.message;}};
+}
+async function permitir(k){const o={mode:k==='destino'?'readwrite':'read'};
+  if(await pastas[k].queryPermission(o)!=='granted'&&await pastas[k].requestPermission(o)!=='granted')throw new Error('permissão da pasta negada');}
+async function montar(numeros){
+  const ler=async nome=>{try{return new Uint8Array(await(await(await pastas.origem.getFileHandle(nome)).getFile()).arrayBuffer());}catch{throw new Error(nome+' não está na pasta dos pacotes');}};
+  const {buildInstaller}=await import('./zip.js');
+  const stub=await ler('stub.exe'), zips=[];
+  for(const n of numeros)zips.push(await ler(String(n).padStart(2,'0')+'.zip'));
+  return buildInstaller(stub,zips);
+}
+async function salvar(dados,codigo){
+  const nome='Premium IMPACTUSPW - '+codigo+'.exe';
+  if(pastas.destino){try{const w=await(await pastas.destino.getFileHandle(nome,{create:true})).createWritable();await w.write(dados);await w.close();return nome+' salvo em '+pastas.destino.name;}catch(e){console.warn(e);}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([dados]));a.download=nome;a.click();
+  return nome+' enviado para Downloads'+(pastas.destino?' (o navegador não gravou na pasta escolhida)':'');
+}
 // dados dos pedidos vêm do público: sempre textContent, nunca innerHTML
 async function listar(){$('lista').textContent='';
   try{const {pedidos}=await api('/pedidos');
     $('msg').textContent=pedidos.length?pedidos.length+' aguardando':'Nenhum pedido aguardando.';
-    for(const p of pedidos){const li=document.createElement('li'),t=document.createElement('p'),b=document.createElement('button');
-      let ops;try{ops=JSON.parse(p.opcoes).map(n=>NOMES[n]||'opção '+n).join(', ');}catch{ops=p.opcoes;}
-      t.textContent=p.codigo+' · '+p.email+' · '+ops;b.textContent='AUTORIZAR';
-      b.onclick=async()=>{if(!confirm('Liberar '+p.codigo+' para '+p.email+'?'))return;b.disabled=true;
-        try{await api('/autorizar',{method:'POST',body:JSON.stringify({codigo:p.codigo})});listar();}
-        catch(err){$('msg').textContent='Não deu certo: '+err.message;b.disabled=false;}};
-      li.append(t,b);$('lista').append(li);}
+    for(const p of pedidos){const li=document.createElement('li'),t=document.createElement('p'),b=document.createElement('button'),s=document.createElement('p');
+      let numeros=[];try{numeros=JSON.parse(p.opcoes).map(Number).filter(n=>Number.isInteger(n)&&n>0);}catch{}
+      t.textContent=p.codigo+' · '+p.email+' · '+numeros.map(n=>NOMES[n]||'opção '+n).join(', ');b.textContent='AUTORIZAR E GERAR';
+      let liberado=false;
+      b.onclick=async()=>{
+        if(!pastas.origem){s.textContent='Escolha primeiro a pasta dos pacotes.';return;}
+        b.disabled=true;
+        try{await permitir('origem');if(pastas.destino)await permitir('destino');
+          if(liberado||confirm('Liberar '+p.codigo+' para '+p.email+'?')){
+            s.textContent='Montando...';const dados=await montar(numeros);
+            if(!liberado){await api('/autorizar',{method:'POST',body:JSON.stringify({codigo:p.codigo})});liberado=true;b.textContent='GERAR DE NOVO';}
+            s.textContent=await salvar(dados,p.codigo.replace(/[^A-Z0-9]/gi,''));}
+        }catch(err){s.textContent='Não deu certo: '+err.message;}
+        b.disabled=false;};
+      li.append(t,b,s);$('lista').append(li);}
   }catch(err){$('msg').textContent='Não deu certo: '+err.message;}}
 $('f').addEventListener('submit',e=>{e.preventDefault();listar();});
 </script>
