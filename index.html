@@ -336,7 +336,13 @@ pedido.addEventListener('submit',async e=>{e.preventDefault();
   botao.disabled=true;resposta.textContent='Enviando...';
   try{const r=await fetch(API+'/pedir',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:document.getElementById('email').value,opcoes})});
     const d=await r.json();if(!r.ok||!d.codigo)throw new Error(d.erro||'falha no pedido');
-    resposta.textContent='Seu código: '+d.codigo+'. Anote e envie ao IMPACTUSPW no Discord (link no fim da página) para liberar.';
+    resposta.textContent='Seu código: '+d.codigo;
+    const nomes=cards.filter(c=>opcoes.includes(Number(c.dataset.n))).map(c=>c.querySelector('b').textContent);
+    const texto='Olá, IMPACTUSPW! Quero liberar minha Interface Premium.\nCódigo: '+d.codigo+'\nOpções ('+nomes.length+'): '+nomes.join(', ');
+    const a=document.createElement('a');a.href='https://wa.me/5521991379752?text='+encodeURIComponent(texto);
+    a.target='_blank';a.rel='noopener';a.textContent='ENVIAR NO WHATSAPP';
+    a.style.cssText='display:table;margin:12px auto 0;padding:14px 30px;border-radius:8px;background:#25d366;color:#07210f;font-weight:800';
+    resposta.append(a);
   }catch(err){resposta.textContent='Não deu certo: '+err.message;}
   botao.disabled=false;});
 // versão e data vêm da última release do GitHub
