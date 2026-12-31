@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Painel · IMPACTUSPW</title>
+<link rel="icon" href="img/logo.jpg">
+<style>
+body{margin:0;padding:40px 5% 80px;background:#0a0a0e;color:#eceae4;font-family:Inter,system-ui,sans-serif;line-height:1.55}
+main{max-width:720px;margin:0 auto}
+h1{color:#f4d68a;margin-bottom:4px}
+h2{color:#f4d68a;font-size:18px;margin:36px 0 12px;border-bottom:1px solid #383128;padding-bottom:8px}
+a{color:#e8c26a}
+ul{padding:0;margin:0;list-style:none}
+li{margin:0 0 14px;padding:14px 16px;border:1px solid #383128;border-radius:10px;background:#14110d}
+li b a{font-size:16px}
+li p{margin:6px 0 0;color:#bdbbb4;font-size:14px}
+code{background:#1f1b14;padding:2px 6px;border-radius:4px;font-size:13px}
+</style>
+</head>
+<body>
+<main>
+<p><a href="./">← Voltar ao site</a></p>
+<h1>Painel do projeto IMPACTUSPW</h1>
+<p style="color:#9d9b95">Página só para você. Favorite para achar rápido. Ninguém chega aqui pelo menu do site.</p>
+
+<h2>O site em si</h2>
+<ul>
+<li><b><a href="https://impactuspw.github.io/" target="_blank">Site</a></b><p>O que a galera vê: download grátis e pedido da Premium.</p></li>
+<li><b><a href="https://impactuspw.github.io/admin.html" target="_blank">Liberar pedidos (admin)</a></b><p>Onde você autoriza um pedido e gera o instalador Premium no seu computador.</p></li>
+</ul>
+
+<h2>GitHub — onde o site mora</h2>
+<p style="color:#9d9b95;margin:0 0 12px">É aqui que você edita os textos e imagens do site, e lança a versão grátis para download.</p>
+<ul>
+<li><b><a href="https://github.com/IMPACTUSPW/impactuspw.github.io" target="_blank">Repositório</a></b><p>A pasta com todos os arquivos do site.</p></li>
+<li><b><a href="https://github.com/IMPACTUSPW/impactuspw.github.io/edit/main/index.html" target="_blank">Editar a página principal</a></b><p>Textos, opções da Premium, imagens, tudo que aparece no site.</p></li>
+<li><b><a href="https://github.com/IMPACTUSPW/impactuspw.github.io/edit/main/admin.html" target="_blank">Editar a página de liberação</a></b><p>Mexe no <code>admin.html</code>.</p></li>
+<li><b><a href="https://github.com/IMPACTUSPW/impactuspw.github.io/upload/main" target="_blank">Enviar arquivos e imagens</a></b><p>Para subir uma foto nova de alguma opção, por exemplo.</p></li>
+<li><b><a href="https://github.com/IMPACTUSPW/impactuspw.github.io/tree/main/img" target="_blank">Pasta de imagens</a></b><p>Todas as imagens usadas no site.</p></li>
+<li><b><a href="https://github.com/IMPACTUSPW/impactuspw.github.io/releases/new" target="_blank">Lançar nova versão grátis</a></b><p>Sobe o <code>.exe</code> novo; o site atualiza a versão e a data sozinho.</p></li>
+<li><b><a href="https://github.com/IMPACTUSPW/impactuspw.github.io/actions" target="_blank">Ver se a publicação terminou</a></b><p>Depois de salvar uma mudança, demora uns 2 minutos para aparecer no site.</p></li>
+</ul>
+
+<h2>Cloudflare — onde a Premium é processada</h2>
+<p style="color:#9d9b95;margin:0 0 12px">É aqui que ficam as automações: o código que recebe os pedidos, o banco de dados e os arquivos da Premium.</p>
+<ul>
+<li><b><a href="https://dash.cloudflare.com/a04d13704e539da2acc213ee08eacc98/r2/default/buckets/impactus-premium" target="_blank">Arquivos da Premium (R2)</a></b><p>Onde ficam o <code>stub.exe</code> e os zips (<code>01.zip</code> a <code>20.zip</code>) de cada opção.</p></li>
+<li><b><a href="https://dash.cloudflare.com/a04d13704e539da2acc213ee08eacc98/workers/services/edit/impactus-premium/production" target="_blank">Código do Worker</a></b><p>O código que recebe pedido, autoriza e monta a lista de pedidos. Mexe só se eu te passar um trecho pronto.</p></li>
+<li><b><a href="https://dash.cloudflare.com/a04d13704e539da2acc213ee08eacc98/workers/services/view/impactus-premium/production/settings" target="_blank">Configurações do Worker</a></b><p>Senha de admin (<code>ADMIN_TOKEN</code>) e as ligações com o banco e o bucket.</p></li>
+<li><b><a href="https://dash.cloudflare.com/a04d13704e539da2acc213ee08eacc98/workers/d1/databases/5c521dbe-38d8-4a8d-8cce-b091ecf91726/console" target="_blank">Banco de pedidos (D1)</a></b><p>Console para consultar ou corrigir um pedido na mão, com SQL.</p></li>
+</ul>
+
+<h2>Comunidade</h2>
+<ul>
+<li><b><a href="https://discord.com/invite/gQ6w4BDaKe" target="_blank">Discord</a></b><p>Onde o cliente manda o código, dúvida ou reclamação.</p></li>
+<li><b><a href="https://chat.whatsapp.com/CbUhIrQFCzv9MuPnWhQrJj" target="_blank">Grupo do WhatsApp</a></b><p>Grupo geral da comunidade.</p></li>
+<li><b><a href="https://wa.me/5521991379752" target="_blank">Seu WhatsApp</a></b><p>É para onde o botão "Enviar no WhatsApp" do site manda o código do pedido.</p></li>
+<li><b><a href="https://www.youtube.com/@impactuspw" target="_blank">Canal no YouTube</a></b></li>
+</ul>
+
+<h2>Pendente</h2>
+<ul>
+<li><b><a href="https://search.google.com/search-console" target="_blank">Google Search Console</a></b><p>Ainda não configurado. É para descobrir por que o Google está marcando o site como inseguro, antes de divulgar.</p></li>
+</ul>
+
+</main>
+</body>
+</html>
