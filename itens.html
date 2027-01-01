@@ -94,6 +94,16 @@ body{padding:18px 14px 96px}h1{font-size:24px}h3{font-size:20px}
 .cartao .passo{flex:0 0 136px}.calc .bt{flex:1 0 100%}.resumo{padding:16px}
 .item{grid-template-columns:48px 1fr 148px 1fr;gap:10px 12px}.item .txt{grid-column:2/-1}.item .precisa{grid-column:1/3}
 }
+.cols{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px;align-items:start;margin-top:18px}
+.col h2{font-size:20px;padding-bottom:10px;border-bottom:1px solid var(--linha)}.grupo h3{font-size:16px;margin-top:18px}
+.forja{display:flex;align-items:center;gap:12px;margin-top:8px;padding:12px;border:1px solid var(--linha);border-radius:10px;background:var(--caixa);cursor:pointer}
+.forja input{width:26px;height:26px;flex:none;accent-color:#3f9d5a}.forja .txt{flex:1;min-width:0;line-height:1.35}.forja span span{display:block}
+.forja .nm{font-weight:600}.forja .pq,.forja .ob{font-size:13px;color:var(--suave)}.forja.ok{border-color:#2f6a4a;background:#10201a}.forja.ok .nm{text-decoration:line-through;color:var(--suave)}
+.lado{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
+.mt{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid #1d1b23}.mt .ic{--t:32px}.mt span{flex:1;min-width:0;line-height:1.3;font-weight:600;font-size:15px}
+.mt b{color:var(--ouro);font-size:20px;font-variant-numeric:tabular-nums}.mt.ok{opacity:.5}.mt.ok b{color:var(--ok)}
+.mini .ic.ja{box-shadow:0 0 0 2px var(--ok)}
+@media (max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}.lado{position:static;max-height:none}}
 @media (prefers-reduced-motion:reduce){.barra i{transition:none}}
 </style>
 </head>
@@ -125,12 +135,11 @@ body{padding:18px 14px 96px}h1{font-size:24px}h3{font-size:20px}
 </section>
 <section id="s4" hidden>
   <h1>O que falta</h1>
-  <p>Conseguiu mais alguma coisa? Some em "Tenho". Tudo se recalcula e fica salvo neste navegador.</p>
+  <p>Fez um item? Dê o check, e os materiais dele saem da conta. Fica salvo neste navegador.</p>
   <div class="resumo"><div class="barra" role="progressbar" aria-label="Forjas concluídas" aria-valuemin="0" aria-valuemax="100" id="barra"><i></i></div><div class="numeros" id="numeros"></div><div class="cada" id="cada"></div></div>
-  <div class="pronto" id="pronto" hidden><h3>Dá para fazer agora</h3><ul></ul></div>
-  <label class="so" style="margin-top:18px"><input type="checkbox" id="so"> Mostrar só o que ainda falta</label>
+    <label class="so" style="margin-top:18px"><input type="checkbox" id="so"> Mostrar só o que ainda falta</label>
   <label class="so" style="margin-top:0" id="lEss"><input type="checkbox" id="ess"> Também vou forjar as Essências do Crepúsculo</label>
-  <div id="lista"></div>
+  <div class="cols" id="lista"></div>
   <div class="rodape"><span>Receitas e ícones tirados do cliente do The Classic PW 1.2.6.</span><button class="bt" id="zerar" type="button">Zerar o que tenho</button></div>
 </section>
 </main>
@@ -1032,10 +1041,11 @@ const icone=(id,t)=>{const e=el('i','ic');e.style.setProperty('--c',I[id].i%16);
 const num=n=>n.toLocaleString('pt-BR'),pl=(n,a,b)=>num(n)+' '+(n===1?a:b),sem=s=>s.normalize('NFD').replace(/[\u0300-\u036f★]/g,'').toLowerCase();
 const inteiro=(v,a,b)=>Math.min(b,Math.max(a,Math.floor(Number(v))||0));
 
-let S={pers:[{nome:'',set:{}}],ativo:0,tenho:{},passo:1,so:false,ess:false};
+let S={pers:[{nome:'',set:{}}],ativo:0,tenho:{},passo:1,so:false,ess:false,feitos:[]};
 try{const g=JSON.parse(localStorage.getItem(CH));if(g&&Array.isArray(g.pers)){
-  S.pers=g.pers.slice(0,6).map(p=>{const set={};for(const[s]of SLOTS){const i=p?.set?.[s];if(I[i]&&I[i].t==='peca'&&I[i].s===lugar(s))set[s]=String(i)}return{nome:String(p?.nome||'').slice(0,20),set}});
+  S.pers=g.pers.slice(0,6).map(p=>{const set={};for(const[s]of SLOTS){const i=p?.set?.[s];if(I[i]&&I[i].t==='peca'&&I[i].s===lugar(s))set[s]=String(i)}const feito={};for(const[s]of SLOTS)if(set[s]&&p?.feito?.[s])feito[s]={g:p.feito[s].g||{}};return{nome:String(p?.nome||'').slice(0,20),set,feito}});
   if(!S.pers.length)S.pers=[{nome:'',set:{}}];S.ativo=inteiro(g.ativo,0,S.pers.length-1);S.passo=inteiro(g.passo,1,4);S.so=!!g.so;S.ess=!!g.ess;
+  S.feitos=(Array.isArray(g.feitos)?g.feitos:[]).filter(x=>x&&I[x.i]).slice(-500);
   for(const k in g.tenho||{})if(I[k]){const n=inteiro(g.tenho[k],0,MAX);if(n)S.tenho[k]=n}}}catch{}
 const salvar=()=>{try{localStorage.setItem(CH,JSON.stringify(S))}catch{}};
 const nomeP=i=>S.pers[i].nome.trim()||'Personagem '+(i+1),qtdP=i=>Object.keys(S.pers[i].set).length;
@@ -1061,7 +1071,7 @@ for(let i=1;i<5;i++)$('p'+i).onclick=()=>ir(i);$('ir3').onclick=()=>ir(3);$('ir4
 function passo1(){
   $('pers').replaceChildren(...S.pers.map((p,i)=>{const c=el('div','per'),l=el('label','','Nome'),n=el('input','campo'),m=el('div','mini'),a=el('div','ac');
     n.id='nome'+i;n.maxLength=20;n.placeholder='Personagem '+(i+1);n.value=p.nome;n.autocomplete='off';n.oninput=()=>{p.nome=n.value;salvar()};l.append(n);
-    const its=SLOTS.map(([s])=>p.set[s]).filter(Boolean);m.append(...(its.length?its.map(x=>icone(x,1)):['Nenhuma peça escolhida ainda']));
+    const its=SLOTS.filter(([s])=>p.set[s]),ok=prontas()[i],nf=Object.keys(ok).length;m.append(...(its.length?its.map(([s])=>{const e=icone(p.set[s],1);if(ok[s])e.classList.add('ja');return e}):['Nenhuma peça escolhida ainda']));if(nf)m.append(el('small','','✓ '+pl(nf,'pronta','prontas')));
     a.append(bot(its.length?'Editar set':'Montar set',()=>{S.ativo=i;ir(2)},'bt cheio'));
     if(S.pers.length>1)a.append(bot('Remover',()=>{const v=JSON.stringify(S.pers);S.pers.splice(i,1);S.ativo=0;salvar();passo1();trava();avisar('Personagem removido.',()=>{S.pers=JSON.parse(v);passo1();trava()})},'bt'));
     c.append(l,m,a);return c}));
@@ -1071,7 +1081,7 @@ $('mais').onclick=()=>{S.pers.push({nome:'',set:{}});salvar();passo1();$('nome'+
 function passo2(){const p=S.pers[S.ativo];
   $('quem').replaceChildren(...S.pers.map((_,i)=>{const b=bot(nomeP(i),()=>{S.ativo=i;salvar();passo2()});b.setAttribute('aria-pressed',i===S.ativo);return b}));$('quem').hidden=S.pers.length<2;
   $('slots').replaceChildren(...SLOTS.map(([s,r])=>{const x=p.set[s],b=bot('',()=>escolher(s,r),x?'tem':''),t=el('span');
-    t.append(el('small','',r),el('b','',x?I[x].n:'Escolher'));if(x)t.append(el('small','',desc(x)));
+    t.append(el('small','',r),el('b','',x?I[x].n:'Escolher'));if(x)t.append(el('small','',desc(x)+(prontas()[S.ativo][s]?' · ✓ Feita':'')));
     const v=el('span','vazio','+');v.setAttribute('aria-hidden','true');b.append(x?icone(x):v,t);return b}));
   const t=S.pers.reduce((a,_,i)=>a+qtdP(i),0);$('tot2').textContent=S.pers.length>1?nomeP(S.ativo)+': '+pl(qtdP(S.ativo),'peça','peças')+' · Todos: '+num(t):pl(t,'peça escolhida','peças escolhidas');trava()}
 
@@ -1079,7 +1089,7 @@ let sel={};
 function escolher(s,r){const todos=PECAS.filter(i=>I[i].s===lugar(s)),ks=[...new Set(todos.map(i=>I[i].k).filter(Boolean))],at=S.pers[S.ativo].set[s],ant=sel[lugar(s)]||{};
   const fx=FX.filter(f=>todos.some(i=>faixa(I[i].l)===f[0])),os=[...new Set(todos.map(i=>I[i].o))].sort();
   let o=os.includes(ant.o)?ant.o:-1,n=fx.some(f=>f[0]===ant.n)?ant.n:0,k=ks.includes(ant.k)?ant.k:'';$('selT').textContent=r+(S.pers.length>1?' de '+nomeP(S.ativo):'');$('selB').value='';
-  const poe=x=>{const p=S.pers[S.ativo];if(x)p.set[s]=x;else delete p.set[s];salvar();$('sel').close();passo2()};
+  const poe=x=>{const p=S.pers[S.ativo];if(p.set[s]!==x&&p.feito)delete p.feito[s];if(x)p.set[s]=x;else delete p.set[s];salvar();$('sel').close();passo2()};
   const opt=(e,l,v)=>{e.replaceChildren(...l.map(([a,b])=>{const x=el('option','',b);x.value=a;return x}));e.value=v};
   opt($('selN'),[[0,'Todos'],...fx],n);opt($('selK'),[['','Todos'],...ks.map(z=>[z,z])],k);$('lk').hidden=ks.length<2;
   $('selN').onchange=e=>{n=+e.target.value;pinta()};$('selK').onchange=e=>{k=e.target.value;pinta()};
@@ -1115,46 +1125,50 @@ function conta3(){let c={peca:0,alma:0,mat:0};for(const i in cart){const n=S.ten
   const p=[];if(c.peca)p.push(pl(c.peca,'peça','peças'));if(c.alma)p.push(pl(c.alma,'alma','almas'));if(c.mat)p.push(pl(c.mat,'material','materiais'));
   $('marcados').textContent=p.length?'Marcado: '+p.join(', '):'Nada marcado ainda';$('ir4').textContent=p.length?'Calcular o que falta':'Não tenho nada, calcular do zero'}
 
-let lin={},G;
-function passo4(){G=grupos();lin={};const ls=[];$('so').checked=S.so;$('ess').checked=S.ess;$('lEss').hidden=!G.z[ESS];
-  const quad=(c,t)=>{const d=el('div','q '+c),b=el('b');d.append(el('small','',t),b);return[d,b]};
-  const linha=(i,pq,rec,ob)=>{const r=el('div','item'),t=el('div','txt'),nt=el('span','nota');t.append(el('div','nm',I[i].n));if(pq)t.append(el('div','pq',pq));
-    if(rec){const c=el('div','rec');for(const[m,q]of rec){const x=el('span');x.append(icone(m),(q>1?q+' ':'')+I[m].n);c.append(x)}t.append(c)}
-    if(ob)t.append(el('div','ob',ob));t.append(nt);const[pe,pb]=quad('precisa','Precisa'),[fa,fb]=quad('falta','Falta'),[st,inp]=passo(i),te=el('div','q tenho');te.append(el('small','','Tenho'),st);
-    r.append(icone(i),t,pe,te,fa);lin[i]={r,nt,pb,fb,inp};return r};
-  const bl=(t,d,rs)=>{if(!rs.length)return;const s=el('section','bloco'),h=el('header');h.append(el('h3','',t),el('span','',d));s.append(h,...rs);ls.push(s)};
-  const usa=a=>PECAS.filter(i=>G.z[i]&&I[i].m.some(([m])=>m===a)).map(i=>I[i].n).join(', ');
-  const pecas=[...G.set,...G.meio];
-  for(const l of[...new Set(pecas.map(i=>I[i].l))].sort((a,b)=>b-a))bl('Peças de nível '+l,'',pecas.filter(i=>I[i].l===l).map(i=>{
-    const a=ALMA[i]&&G.z[ALMA[i]],q=[];if(G.al[i])q.push('Para '+G.al[i].map(nomeP).join(', '));if(a)q.push((q.length?'e também para desmontar':'Para desmontar')+': a alma vai em '+usa(ALMA[i]));
-    q.push((q.length?'· ':'')+'NPC '+NPC[I[i].p]);return linha(i,q.join(' '),I[i].m,I[i].v&&'Cada forja dá 1 destas versões: 90% esta, 9,7% '+I[i].v[0]+' e 0,3% '+I[i].v[1]+'.')}));
-  bl('Almas','Cada peça desmontada dá 1 alma',G.almas.map(a=>linha(a,'Desmonte '+I[I[a].f].n)));
-  bl('Materiais','',G.mats.map(m=>linha(m,'',m===ESS&&S.ess||I[m].r?I[m].m:null,I[m].x)));
-  $('lista').replaceChildren(...ls);atualizar()}
-function atualizar(){const{precisa,falta}=calcular(G.al,S.tenho),z=G.z,z0=calcular(G.al,{}).falta;
-  for(const i in lin){const l=lin[i],p=precisa[i]||0,f=falta[i]||0,menos=(z[i]||0)-p,sobra=(S.tenho[i]||0)-p,nt=[];
-    l.pb.textContent=num(p);l.fb.textContent=f?num(f):'✓';l.r.classList.toggle('ok',!f);sinc(l.inp,i);
-    if(menos>0)nt.push(p?'Eram '+num(z[i])+', '+pl(menos,'já descontado','já descontados'):'Não precisa mais: já coberto');if(sobra>0)nt.push(sobra>1?'sobram '+num(sobra):'sobra 1');
-    l.nt.textContent=nt.join(' · ');l.nt.hidden=!nt.length;l.r.hidden=S.so&&!f&&!l.r.contains(document.activeElement)}
-  for(const s of $('lista').children)s.hidden=![...s.querySelectorAll('.item')].some(x=>!x.hidden);
+let G,fr=[],mat={};
+// Quais peças de cada personagem estão feitas: primeiro as marcadas aqui, depois as informadas no passo 3.
+function prontas(){const resto={...S.tenho},r=S.pers.map(()=>({}));
+  for(const so of[true,false])S.pers.forEach((p,i)=>{for(const[s]of SLOTS){const x=p.set[s];if(x&&!r[i][s]&&(!so||p.feito?.[s])&&resto[x]>0){resto[x]--;r[i][s]=true}}});return r}
+function passo4(){G=grupos();fr=[];mat={};$('so').checked=S.so;$('ess').checked=S.ess;$('lEss').hidden=!G.z[ESS];
+  const item=(i,pq,marcar,estado)=>{const r=el('label','forja'),c=el('input'),t=el('span','txt');c.type='checkbox';
+    t.append(el('span','nm',I[i].n),el('span','pq',pq));if(I[i].v)t.append(el('span','ob','A forja também pode dar '+I[i].v[0]+' ou '+I[i].v[1]+'.'));
+    c.onchange=()=>marcar(c.checked);r.append(c,icone(i),t);fr.push({r,c,estado});return r};
+  const bl=(t,rs)=>{const s=el('section','grupo');s.append(el('h3','',t),...rs);return s};
+  const itens=el('div','col'),lado=el('aside','col lado');itens.append(el('h2','','O que falta fazer'));
+  const antes=[];for(const i of PECAS.filter(i=>ALMA[i]&&G.z[ALMA[i]]).reverse()){const a=ALMA[i],n=G.z[a],usa=PECAS.filter(x=>G.z[x]&&I[x].m.some(([m])=>m===a)).map(x=>I[x].n).join(', ');
+    for(let k=0;k<n;k++)antes.push(item(i,(n>1?(k+1)+' de '+n+' · ':'')+'Forjar e desmontar: a alma vai em '+usa,v=>v?desmontar(a):remontar(a),
+      f=>{const ok=k<n-(f[a]||0);return{ok,trava:ok&&!S.feitos.some(x=>x.i===i&&S.tenho[a]>0)}}))}
+  if(antes.length)itens.append(bl('Antes: peças para desmontar',antes));
+  S.pers.forEach((p,pi)=>{const rs=SLOTS.filter(([s])=>p.set[s]).map(([s,nome])=>{const x=p.set[s];return item(x,nome+' · NPC '+NPC[I[x].p],v=>v?forjar(pi,s):desforjar(pi,s),(f,pr)=>({ok:!!pr[pi][s]}))});
+    if(rs.length)itens.append(bl(nomeP(pi),rs))});
+  lado.append(el('h2','','Materiais que você precisa'));
+  for(const m of G.mats){const d=el('div','mt'),t=el('span','',I[m].n),b=el('b');if(I[m].x)d.title=I[m].x;d.append(icone(m),t,b);lado.append(d);mat[m]={d,b}}
+  lado.append(el('p','','Já descontado o que você informou no passo 3.'));
+  $('lista').replaceChildren(itens,lado);atualizar()}
+function atualizar(){const{falta}=calcular(G.al,S.tenho),z0=calcular(G.al,{}).falta,pr=prontas();
+  for(const{r,c,estado}of fr){const e=estado(falta,pr);c.checked=e.ok;c.disabled=!!e.trava;r.classList.toggle('ok',e.ok);r.hidden=S.so&&e.ok}
+  for(const s of $('lista').querySelectorAll('.grupo'))s.hidden=![...s.querySelectorAll('.forja')].some(x=>!x.hidden);
+  for(const m in mat){const f=falta[m]||0;mat[m].b.textContent=f?num(f):'✓';mat[m].d.classList.toggle('ok',!f);mat[m].d.hidden=S.so&&!f}
   const sp=o=>PECAS.reduce((a,i)=>a+(o[i]||0),0),fj=sp(falta),f0=sp(z0),pc=fj?Math.min(99,Math.floor(100*(1-fj/f0))):100;
   $('barra').firstChild.style.width=pc+'%';$('barra').setAttribute('aria-valuenow',pc);
-  const ds=G.almas.reduce((a,i)=>a+(falta[i]||0),0),ns=fj?[[pc+'%','do caminho feito'],[num(fj),fj===1?'peça para forjar':'peças para forjar'],...(G.almas.length?[[num(ds),'para desmontar']]:[]),...(z[ESS]?[[num(falta[ESS]||0),'Essências do Crepúsculo faltando']]:[])]:[['Pronto!','Todas as peças escolhidas já estão feitas.']];
+  const ns=fj?[[pc+'%','do caminho feito'],[num(fj),fj===1?'peça para forjar':'peças para forjar']]:[['Pronto!','Todas as peças escolhidas já estão feitas.']];
   $('numeros').replaceChildren(...ns.map(([a,b])=>{const s=el('span');s.append(el('b','',a),' '+b);return s}));
-  const resto={...S.tenho};
-  $('cada').replaceChildren(...S.pers.map((p,i)=>{if(!qtdP(i))return'';let ok=0;const d=el('div'),m=el('div','mini');
-    for(const[s]of SLOTS){const x=p.set[s];if(!x)continue;const e=icone(x,1);if(resto[x]>0){resto[x]--;ok++;e.classList.add('ja')}m.append(e)}
-    d.append(el('b','',nomeP(i)),el('small','',ok+' de '+pl(qtdP(i),'peça pronta','peças prontas')),m);return d}).filter(Boolean));
-  const li=[],add=(i,t,n,b,f)=>{const l=el('li'),s=el('span','',I[i].n);s.append(el('small','',t+(n>1?' · dá para fazer '+num(n):'')));const x=bot(b,f,'bt cheio');x.setAttribute('aria-label',b+': '+I[i].n);l.append(icone(i),s,x);li.push(l)};
-  for(const i of[...PECAS,...(S.ess?[ESS]:[]),...MATS.filter(m=>I[m].r)])if(falta[i]){const k=Math.min(Math.ceil(falta[i]/(I[i].r||1)),...I[i].m.map(([m,q])=>Math.floor((S.tenho[m]||0)/q)));if(k>0)add(i,i===ESS?'Forjar':I[i].r?'Trocar 1 '+I[I[i].m[0][0]].n+' por '+I[i].r:'Forjar no NPC '+NPC[I[i].p],k,I[i].r?'Troquei 1':'Forjei 1',()=>fiz(i))}
-  for(const a of G.almas){const f=I[a].f,k=Math.min(falta[a]||0,(S.tenho[f]||0)-(G.al[f]||[]).length);if(k>0)add(f,'Desmontar para pegar a alma',k,'Desmontei 1',()=>desm(a))}
-  $('pronto').hidden=!li.length;$('pronto').querySelector('ul').replaceChildren(...li)}
-const tira=(i,q)=>{S.tenho[i]-=q;if(!S.tenho[i])delete S.tenho[i]},poe=i=>S.tenho[i]=(S.tenho[i]||0)+(I[i].r||1);
-const volta=()=>{const v={...S.tenho};return()=>{S.tenho=v;atualizar()}};
-function fiz(i){const v=volta();for(const[m,q]of I[i].m)tira(m,q);poe(i);salvar();atualizar();avisar(I[i].n+' anotado. Materiais descontados.',v)}
-function desm(a){const v=volta();tira(I[a].f,1);poe(a);salvar();atualizar();avisar(I[a].n+' anotada.',v)}
+  $('cada').replaceChildren(...S.pers.map((p,i)=>{if(!qtdP(i))return'';const d=el('div'),m=el('div','mini');
+    for(const[s]of SLOTS){const x=p.set[s];if(!x)continue;const e=icone(x,1);if(pr[i][s])e.classList.add('ja');m.append(e)}
+    d.append(el('b','',nomeP(i)),el('small','',Object.keys(pr[i]).length+' de '+pl(qtdP(i),'peça pronta','peças prontas')),m);return d}).filter(Boolean))}
+const tira=(i,q)=>{S.tenho[i]-=q;if(!(S.tenho[i]>0))delete S.tenho[i]},poe=(i,q)=>{S.tenho[i]=(S.tenho[i]||0)+q};
+const foto=()=>JSON.stringify([S.tenho,S.feitos,S.pers.map(p=>p.feito||{})]);
+const volta=()=>{const v=foto();return()=>{const[t,f,p]=JSON.parse(v);S.tenho=t;S.feitos=f;S.pers.forEach((x,i)=>x.feito=p[i]||{});atualizar()}};
+// Desconta só o que foi informado; o resto some da conta porque a peça deixou de faltar.
+const gastar=i=>{const g={};for(const[m,q]of I[i].m){const n=Math.min(q,S.tenho[m]||0);if(n){tira(m,n);g[m]=(g[m]||0)+n}}return g},devolver=g=>{for(const m in g||{})poe(m,g[m])};
+const fim=(t,v)=>{salvar();atualizar();avisar(t,v)};
+function forjar(pi,s){const v=volta(),p=S.pers[pi],x=p.set[s];(p.feito=p.feito||{})[s]={g:gastar(x)};poe(x,1);fim(I[x].n+' marcada.',v)}
+function desforjar(pi,s){const v=volta(),p=S.pers[pi],x=p.set[s];devolver(p.feito?.[s]?.g);if(p.feito)delete p.feito[s];tira(x,1);fim(I[x].n+' desmarcada.',v)}
+function desmontar(a){const v=volta(),i=I[a].f,usada=S.pers.reduce((n,p,k)=>n+SLOTS.filter(([s])=>p.set[s]===i).length,0);
+  const tinha=(S.tenho[i]||0)>usada;let g={};if(tinha)tira(i,1);else g=gastar(i);poe(a,1);S.feitos.push({i,g,tinha});fim(I[i].n+' marcada.',v)}
+function remontar(a){const v=volta(),i=I[a].f;let k=S.feitos.length-1;while(k>=0&&S.feitos[k].i!==i)k--;if(k<0)return atualizar();const x=S.feitos.splice(k,1)[0];tira(a,1);if(x.tinha)poe(i,1);else devolver(x.g);fim(I[i].n+' desmarcada.',v)}
 $('so').onchange=e=>{S.so=e.target.checked;salvar();atualizar()};$('ess').onchange=e=>{S.ess=e.target.checked;salvar();passo4()};
-$('zerar').onclick=()=>{if(!Object.keys(S.tenho).length)return;const v=volta();S.tenho={};salvar();atualizar();avisar('Tudo zerado. Os sets continuam.',v)};
+$('zerar').onclick=()=>{if(!Object.keys(S.tenho).length)return;const v=volta();S.tenho={};S.feitos=[];S.pers.forEach(p=>p.feito={});salvar();atualizar();avisar('Tudo zerado. Os sets continuam.',v)};
 let desfaz=null,tempo;
 function limpaAviso(){clearTimeout(tempo);$('aviso').hidden=true;desfaz=null}
 function avisar(t,f){limpaAviso();desfaz=f;$('aviso').firstChild.textContent=t;$('aviso').hidden=false;tempo=setTimeout(limpaAviso,8000)}
