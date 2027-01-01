@@ -43,6 +43,7 @@ header{padding:52px 5% 56px!important}
 #opcoes [style*="position:sticky"]{padding:10px 12px!important;gap:8px!important}
 #opcoes [style*="position:sticky"] button{padding:8px 12px!important;font-size:13px!important;min-height:44px!important}
 }
+#livros::backdrop{background:rgba(0,0,0,.75)}
 </style>
 </head>
 <body>
@@ -57,6 +58,7 @@ header{padding:52px 5% 56px!important}
     <a href="#gratis">Download da interface grátis</a>
     <a href="#premium">Interface Premium</a>
     <a href="#mercado">Análise de mercado e calculadora de farm</a>
+    <a href="livros.html" id="abrirLivros">Calculadora de livros divinos</a>
     <a href="https://www.youtube.com/@impactuspw" target="_blank">YouTube</a>
     <a href="https://chat.whatsapp.com/CbUhIrQFCzv9MuPnWhQrJj" target="_blank" rel="noopener">Grupo do WhatsApp</a>
     <a href="https://discord.com/invite/gQ6w4BDaKe" target="_blank" rel="noopener">Discord</a>
@@ -338,6 +340,17 @@ header{padding:52px 5% 56px!important}
   Interface IMPACTUSPW · youtube.com/@impactuspw · Projeto de fã, sem vínculo com os detentores de Perfect World.
 </footer>
 </div>
+<dialog id="livros" aria-label="Calculadora de livros divinos" style="width:min(1000px,100%);height:min(940px,100%);max-width:none;max-height:none;padding:0;border:1px solid #b8934a;border-radius:14px;background:#0a0a0e;overflow:hidden">
+  <button type="button" aria-label="Fechar" autofocus style="position:absolute;top:14px;right:22px;width:44px;height:44px;border:1px solid #b8934a;border-radius:8px;background:#14110d;color:#f4d68a;font-size:24px;line-height:1">×</button>
+  <iframe title="Calculadora de livros divinos" style="display:block;width:100%;height:100%;border:0"></iframe>
+</dialog>
+<script>
+(()=>{const d=document.getElementById('livros'),f=d.querySelector('iframe'),fechar=()=>d.close();
+document.getElementById('abrirLivros').addEventListener('click',e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||!d.showModal)return;
+  e.preventDefault();if(!f.src)f.src='livros.html';d.showModal();document.documentElement.style.overflow='hidden';});
+d.querySelector('button').addEventListener('click',fechar);d.addEventListener('click',e=>{if(e.target===d)fechar();});
+d.addEventListener('close',()=>{document.documentElement.style.overflow='';});})();
+</script>
 <script>
 const cards=[...document.querySelectorAll('.opcao')], filtros=[...document.querySelectorAll('.filtro')], todas=document.getElementById('todas');
 function contar(){const n=cards.filter(c=>c.getAttribute('aria-pressed')==='true').length;
