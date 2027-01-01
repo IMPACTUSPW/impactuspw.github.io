@@ -11,7 +11,8 @@ async function sorteioApi(corpo){
 function sorteioFaixa(e,abrir){
   const el=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n};
   if(e.modo!=='vencedores'){const destaque=e.modo==='inscricoes',b=el('button','sorteio '+(destaque?'aberto':'normal'));b.type='button';b.onclick=abrir;
-    const t=el('span','st');t.append(el('strong','','Sorteio mensal'),el('span','',destaque?e.frase:'Inscrições sempre abertas.'));b.append(t,el('span','cta','Quero participar'));return b}
+    const t=el('span','st');const h=el('strong','','Sorteio mensal ');h.append(el('em','','(3 sorteios de 100 TCC)'));
+    t.append(h,el('span','',destaque?e.frase:'E às vezes tem algo a mais. Acompanhe no Discord!'));b.append(t,el('span','cta','Quero participar'));return b}
   const d=el('section','sorteio fim');
   d.append(el('h2','','Vencedores do sorteio de '+e.mes));const u=el('ul');for(const n of e.nomes)u.append(el('li','',n));
   const b=el('button','cta','Participar do próximo');b.type='button';b.onclick=abrir;
