@@ -36,12 +36,34 @@ html{scroll-behavior:smooth}
 .filtro{background:transparent;color:#f4d68a}.filtro[aria-pressed="true"]{background:#f4d68a;color:#16120a}
 @media (max-width:640px){
 h1{font-size:36px!important}h2{font-size:30px!important}
-nav{justify-content:center!important}nav>div:last-child{justify-content:center;gap:16px!important;font-size:14px}
 header{padding:52px 5% 56px!important}
 #premium{padding-top:48px!important}#premium>div{padding:24px 18px!important;gap:28px!important}
 #premium>div>div{flex-basis:100%!important}#premium>div>div:last-child{grid-template-columns:minmax(0,1fr) 52px 70px!important;font-size:13px!important}
 #opcoes [style*="position:sticky"]{padding:10px 12px!important;gap:8px!important}
 #opcoes [style*="position:sticky"] button{padding:8px 12px!important;font-size:13px!important;min-height:44px!important}
+}
+.topo a{box-sizing:border-box}
+.topo{padding:18px 5% 20px;background:linear-gradient(#17140e,#0a0a0e);border-bottom:1px solid #3a3020}
+.marca{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:18px}
+.logo{display:flex;align-items:center;gap:14px;color:#eceae4}.logo img{border-radius:50%;box-shadow:0 0 0 2px #b8934a}
+.logo span{font-family:'Bebas Neue',sans-serif;font-size:32px;letter-spacing:3px;line-height:1}
+.redes{display:flex;gap:8px}
+.redes a{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 14px;border-radius:8px;color:#d9d7d0;font-weight:600;font-size:14px}
+.redes a:hover{background:#221c11;color:#fff1c4}
+.topo svg{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.menu{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.menu a{display:flex;align-items:center;gap:14px;min-height:76px;padding:12px 16px;border:1px solid #4a3c22;border-radius:10px;background:#1b1710;color:#f4d68a;transition:background .15s,border-color .15s}
+.menu a:hover{background:#2a2214;border-color:#f4d68a;color:#f4d68a}.menu svg{width:26px;height:26px}
+.menu b{display:block;font-size:15px;font-weight:600;line-height:1.25;color:#fff8e6}.menu small{display:block;margin-top:2px;font-size:13px;line-height:1.3;color:#c9c2b0}
+.menu a:first-child{background:#f4d68a;border-color:#f4d68a;color:#16120a}.menu a:first-child:hover{background:#ffe7a8}
+.menu a:first-child b{color:#16120a;font-weight:800}.menu a:first-child small{color:#4a3c1c}
+.topo a:focus-visible{outline:2px solid #fff1c4;outline-offset:2px}
+@media (max-width:1080px){.menu{grid-template-columns:repeat(6,minmax(0,1fr))}.menu a{grid-column:span 2}.menu a:nth-child(-n+2){grid-column:span 3}}
+@media (max-width:640px){
+.topo{padding:14px 4% 16px}.marca{flex-direction:column;gap:10px;margin-bottom:12px}.logo span{font-size:28px}.logo img{width:44px;height:44px}
+.redes{width:100%;gap:6px}.redes a{flex:1;padding:0 6px;border:1px solid #2f291d}
+.menu{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.menu a,.menu a:nth-child(2){grid-column:auto;padding:10px 12px;gap:10px;min-height:68px}.menu a:first-child{grid-column:1/-1}
+.menu svg{width:22px;height:22px}.menu b{font-size:14px}
 }
 #livros::backdrop{background:rgba(0,0,0,.75)}
 </style>
@@ -49,20 +71,21 @@ header{padding:52px 5% 56px!important}
 <body>
 <div style="background:#0a0a0e;color:#eceae4;font-family:Inter,sans-serif;line-height:1.55">
 
-<nav style="display:flex;flex-wrap:wrap;gap:20px;align-items:center;justify-content:space-between;padding:14px 5%;border-bottom:1px solid #26242c">
-  <div style="display:flex;align-items:center;gap:12px">
-    <img loading="lazy" src="img/logo.jpg" alt="Logo do canal IMPACTUSPW" style="width:48px;height:48px;border-radius:50%">
-    <span style="font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:3px">IMPACTUSPW</span>
+<nav class="topo" aria-label="Principal">
+  <div class="marca">
+    <a class="logo" href="#gratis"><img src="img/logo.jpg" alt="" width="52" height="52"><span>IMPACTUSPW</span></a>
+    <div class="redes">
+      <a href="https://www.youtube.com/@impactuspw" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>YouTube</a>
+      <a href="https://chat.whatsapp.com/CbUhIrQFCzv9MuPnWhQrJj" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-4A8 8 0 1 1 8.3 18.8z"/></svg>WhatsApp</a>
+      <a href="https://discord.com/invite/gQ6w4BDaKe" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15v-3a7 7 0 0 1 14 0v3M5 14h2.5v5H6a1 1 0 0 1-1-1zm14 0h-2.5v5H18a1 1 0 0 0 1-1z"/></svg>Discord</a>
+    </div>
   </div>
-  <div style="display:flex;flex-wrap:wrap;gap:28px;font-weight:600;font-size:15px">
-    <a href="#gratis">Download da interface grátis</a>
-    <a href="#premium">Interface Premium</a>
-    <a href="#mercado">Análise de mercado e calculadora de farm</a>
-    <a href="livros.html" class="calc" data-t="Calculadora de livros divinos">Calculadora de livros divinos</a>
-    <a href="itens.html" class="calc" data-t="Calculadora de itens (Dusk, molde e passado)">Calculadora de itens (Dusk, molde e passado)</a>
-    <a href="https://www.youtube.com/@impactuspw" target="_blank">YouTube</a>
-    <a href="https://chat.whatsapp.com/CbUhIrQFCzv9MuPnWhQrJj" target="_blank" rel="noopener">Grupo do WhatsApp</a>
-    <a href="https://discord.com/invite/gQ6w4BDaKe" target="_blank" rel="noopener">Discord</a>
+  <div class="menu">
+    <a href="#gratis"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M4 20h16"/></svg><span><b>Interface grátis</b><small>Baixar agora</small></span></a>
+    <a href="#premium"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z"/></svg><span><b>Interface Premium</b><small>Monte a sua</small></span></a>
+    <a href="#mercado"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16h16M8 15l4-5 3 3 5-7"/></svg><span><b>Mercado e farm</b><small>Análise e calculadora</small></span></a>
+    <a href="livros.html" class="calc" data-t="Calculadora de livros divinos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 4 5v13.5c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5c-3-.5-6 0-8 1.5zm0 0V20"/></svg><span><b>Livros divinos</b><small>Calculadora</small></span></a>
+    <a href="itens.html" class="calc" data-t="Calculadora de itens (Dusk, molde e passado)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 5 6v6c0 4.5 3 7 7 8.5 4-1.5 7-4 7-8.5V6z"/></svg><span><b>Calculadora de itens</b><small>Dusk, molde e passado</small></span></a>
   </div>
 </nav>
 
