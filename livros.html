@@ -45,6 +45,14 @@ button{cursor:pointer}
 .desc ul{display:flex;flex-wrap:wrap;gap:8px 18px;list-style:none;margin:12px 0;padding:0}
 .desc li{display:flex;align-items:center;gap:8px;font-weight:600;font-size:15px}
 .desc .ic{--t:28px}
+.valor{margin-top:20px;padding:18px 20px;border:1px solid var(--ouro2);border-radius:14px;background:#1b1710}
+.valor h3{font-size:19px}.valor .campos{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:12px}
+.valor label{display:grid;gap:4px;font-weight:600;font-size:14px}
+.valor input{width:100%;min-height:44px;padding:8px 14px;background:var(--caixa);border:1px solid #4a4555;border-radius:8px}
+.valor input[aria-invalid=true]{border-color:#e08a8a}
+.valor ul{list-style:none;margin:14px 0 0;padding:0;font-variant-numeric:tabular-nums}
+.valor li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;padding:8px 0;border-top:1px solid var(--linha)}
+.valor li.total{border-color:var(--ouro2);font-size:22px;font-weight:800;color:var(--ouro)}
 .so{display:flex;align-items:center;gap:10px;min-height:44px;margin-top:18px;cursor:pointer}
 .so input{width:20px;height:20px;accent-color:var(--ouro)}
 .nota{display:block;margin-top:6px;font-size:13px;font-weight:600;color:var(--ok)}
@@ -155,6 +163,14 @@ body{padding:18px 14px 96px}h1{font-size:24px}
   </div>
   <div class="desc" id="desc" hidden><h3>Já descontado</h3><ul></ul><p style="margin:0 0 14px" id="descT"></p><button class="bt" type="button" id="editar">Editar o que tenho</button></div>
   <div class="pronto" id="pronto" hidden><h3>Dá para forjar agora</h3><ul></ul></div>
+  <div class="valor">
+    <h3>Quanto vai custar</h3><p>Coloque o preço de 1 unidade no comércio, em moedas. Pode escrever 150k ou 1,5kk.</p>
+    <div class="campos">
+      <label>Preço do fragmento<input id="pr17810" inputmode="text" autocomplete="off" placeholder="ex.: 150k"></label>
+      <label>Preço do livro em branco<input id="pr18185" inputmode="text" autocomplete="off" placeholder="ex.: 1,5kk"></label>
+    </div>
+    <ul id="conta" role="status"></ul>
+  </div>
   <label class="so"><input type="checkbox" id="so"> Mostrar só o que ainda falta</label>
   <div id="niveis"></div>
   <div class="rodape"><span>Receitas e ícones tirados do cliente do The Classic PW 1.2.6.</span><button class="bt" id="zerar" type="button">Zerar o que tenho</button></div>
@@ -171,9 +187,14 @@ const icone=(id,e=el('i','ic'))=>{e.style.setProperty('--c',L[id][2]%10);e.style
 const num=n=>n.toLocaleString('pt-BR'),sem=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const inteiro=(v,a,b)=>Math.min(b,Math.max(a,Math.floor(Number(v))||0));
 
-let S={alvo:null,qtd:1,tenho:{},passo:1,so:false};
+let S={alvo:null,qtd:1,tenho:{},passo:1,so:false,preco:{}};
+const PR=['17810','18185'];
+// "150k", "1,5kk", "1.500.000" viram número; vazio vale 0; texto que não dá para entender vale null.
+function moeda(t){t=String(t||'').toLowerCase().replace(/\s/g,'');if(!t)return 0;const m=t.match(/^([\d.,]+)(k{0,3})$/);if(!m)return null;
+  let n=m[1];if(/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(n))n=n.replace(/\./g,'');n=Number(n.replace(',','.'));return Number.isFinite(n)?Math.round(n*1000**m[2].length):null}
+const curto=v=>v>=1e6?num(+(v/1e6).toFixed(2))+'kk':v>=1e3?num(+(v/1e3).toFixed(2))+'k':num(v);
 try{const g=JSON.parse(localStorage.getItem(CH));if(g&&typeof g==='object'){
-  S.alvo=L[g.alvo]&&L[g.alvo][1]?String(g.alvo):null;S.qtd=inteiro(g.qtd,1,99);S.passo=S.alvo?inteiro(g.passo||3,1,3):1;S.so=!!g.so;
+  S.alvo=L[g.alvo]&&L[g.alvo][1]?String(g.alvo):null;S.qtd=inteiro(g.qtd,1,99);S.passo=S.alvo?inteiro(g.passo||3,1,3):1;S.so=!!g.so;for(const k of['17810','18185'])if(typeof g.preco?.[k]==='string')S.preco[k]=g.preco[k].slice(0,20);
   for(const k in g.tenho||{})if(L[k]){const n=inteiro(g.tenho[k],0,MAX);if(n)S.tenho[k]=n}}}catch{}
 const salvar=()=>{try{localStorage.setItem(CH,JSON.stringify(S))}catch{}};
 
@@ -272,11 +293,21 @@ function atualizar(){
   if(document.activeElement!==$('qtd'))$('qtd').value=S.qtd;
   const ns=forjas?[[pc+'%','dos materiais garantidos'],...mat.map(i=>[num(falta[i]||0),i==='17810'?'fragmentos faltando':'livros em branco faltando']),[num(forjas),forjas>1?'forjas restantes':'forja restante']]:[['Pronto!','Você já tem '+(S.qtd>1?'os '+S.qtd+' livros':'este livro')+'.']];
   $('numeros').replaceChildren(...ns.map(([a,b])=>{const s=el('span');s.append(el('b','',a),' '+b);return s}));
+  conta(falta);
   $('pronto').hidden=!prontos.length;
   $('pronto').querySelector('ul').replaceChildren(...prontos.map(([id,k])=>{
     const li=el('li'),s=el('span','n',L[id][0]),b=el('button','bt cheio','Forjei 1');s.append(el('small','','Nível '+L[id][1]+(k>1?' · dá para fazer '+num(k):'')));
     b.type='button';b.setAttribute('aria-label','Forjei 1: '+L[id][0]);b.onclick=()=>forjei(id);li.append(icone(id),s,b);return li}))}
 
+function conta(falta){let total=0,semPreco=0;
+  const li=(a,b,c)=>{const x=el('li',c);x.append(el('span','',a),el('span','',b));return x};
+  const ls=PR.map(k=>{const v=moeda(S.preco[k]),q=falta[k]||0,nome=k==='17810'?(q===1?'fragmento':'fragmentos'):(q===1?'livro em branco':'livros em branco');
+    $('pr'+k).setAttribute('aria-invalid',v===null);
+    if(q&&!v)semPreco++;else total+=q*v;
+    return li(num(q)+' '+nome+(v?' × '+curto(v):''),!q?'nada a comprar':v===null?'preço não entendido':v?curto(q*v):'falta o preço')});
+  if(!semPreco)ls.push(li('Total',total?curto(total)+(total>=1e3?' ('+num(total)+')':''):'nada a comprar','total'));
+  $('conta').replaceChildren(...ls)}
+for(const k of PR){$('pr'+k).value=S.preco[k]||'';$('pr'+k).oninput=e=>{S.preco[k]=e.target.value;salvar();atualizar()}}
 let antes=null,tempo;
 function limpaAviso(){clearTimeout(tempo);$('aviso').hidden=true;antes=null}
 function avisar(t,volta){limpaAviso();antes=volta;$('aviso').firstChild.textContent=t;$('aviso').hidden=false;tempo=setTimeout(limpaAviso,8000)}
