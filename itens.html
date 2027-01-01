@@ -104,6 +104,8 @@ body{padding:18px 14px 96px}h1{font-size:24px}h3{font-size:20px}
 .mt b{min-width:3.6ch;text-align:right;flex:none;color:var(--ouro);font-size:20px;font-variant-numeric:tabular-nums}.mt.ok{opacity:.5}.mt.ok b{color:var(--ok)}
 .mini .ic.ja{box-shadow:0 0 0 2px var(--ok)}
 @media (max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}.lado{position:static;max-height:none;padding-right:0}}
+#s3 .chips{margin-top:16px}#s3 .slots .minha:not(.tem){opacity:.55}#s3 .slots .minha:not(.tem) .ic{filter:grayscale(1)}
+#s3 .slots .minha.tem{border:2px solid var(--ok);background:#10201a;box-shadow:0 0 14px #8fd19e55}
 @media (prefers-reduced-motion:reduce){.barra i{transition:none}}
 </style>
 </head>
@@ -127,7 +129,10 @@ body{padding:18px 14px 96px}h1{font-size:24px}h3{font-size:20px}
 </section>
 <section id="s3" hidden>
   <h1>O que você já tem?</h1>
-  <p>Some o que está em todos os personagens e no banco: peças, almas e materiais. Não marque o que já foi gasto em uma peça melhor.</p>
+  <p>Escolha o personagem e clique nas peças que ele já tem. Acendeu, tem; clique de novo para apagar.</p>
+  <div class="chips" id="quem3" role="group" aria-label="Personagem"></div>
+  <div class="slots" id="minhas"></div>
+  <p style="margin-top:22px">Almas e materiais: some o que está na mochila e no banco. Não marque o que já foi gasto em uma peça melhor.</p>
   <input class="campo" style="margin-top:18px" id="busca" type="search" placeholder="Buscar peça, alma ou material" aria-label="Buscar peça, alma ou material">
   <p id="nada" hidden></p>
   <div id="meus"></div>
@@ -1582,13 +1587,21 @@ let cart={};
 function passo3(){const g=grupos();cart={};$('busca').value='';
   const bl=(t,d,ids,nota)=>{if(!ids.length)return'';const s=el('section','bloco'),h=el('header'),m=el('div','meu');h.append(el('h3','',t),el('span','',d));
     for(const i of ids){const c=el('div','cartao'),n=el('span','nm',I[i].n),[p,inp]=passo(i),x=nota(i);if(x)n.append(el('small','',x));c.append(icone(i),n,p);m.append(c);cart[i]={c,inp}}s.append(h,m);return s};
-  $('meus').replaceChildren(...[bl('Peças do set','Já prontas',g.set,desc),bl('Almas','De peças que você já desmontou',g.almas,()=>''),bl('Peças para desmontar','Inteiras, ainda não desmontadas',g.meio,desc),bl('Materiais','Na mochila e no banco',g.mats,i=>I[i].x)].filter(Boolean));
-  filtra();conta3()}
+  $('meus').replaceChildren(...[bl('Almas','De peças que você já desmontou',g.almas,()=>''),bl('Peças para desmontar','Inteiras, ainda não desmontadas',g.meio,desc),bl('Materiais','Na mochila e no banco',g.mats,i=>I[i].x)].filter(Boolean));
+  pecas3();filtra();conta3()}
+// Peças do personagem escolhido: um clique acende (tem), outro apaga.
+function pecas3(){if(!qtdP(S.ativo))S.ativo=S.pers.findIndex((_,i)=>qtdP(i));
+  $('quem3').replaceChildren(...S.pers.map((_,i)=>{if(!qtdP(i))return'';const b=bot(nomeP(i)+' · '+Object.keys(prontas()[i]).length+'/'+qtdP(i),()=>{S.ativo=i;salvar();pecas3()});b.setAttribute('aria-pressed',i===S.ativo);return b}));
+  const p=S.pers[S.ativo],pr=prontas()[S.ativo];
+  $('minhas').replaceChildren(...SLOTS.filter(([s])=>p.set[s]).map(([s,r])=>{const x=p.set[s],on=!!pr[s],t=el('span');
+    const b=bot('',()=>{const pi=S.ativo;if(on){devolver(p.feito?.[s]?.g);if(p.feito)delete p.feito[s];tira(x,1)}else{(p.feito=p.feito||{})[s]={g:{}};poe(x,1)}limpaAviso();salvar();pecas3();conta3();$('minhas').querySelector('[data-s="'+s+'"]').focus()},'minha'+(on?' tem':''));
+    b.dataset.s=s;b.setAttribute('aria-pressed',on);t.append(el('small','',r+(on?' · ✓ Tenho':'')),el('b','',I[x].n),el('small','',desc(x)));b.append(icone(x),t);return b}))}
 function filtra(){const t=sem($('busca').value.trim());let n=0;for(const i in cart){const v=sem(I[i].n).includes(t);cart[i].c.hidden=!v;n+=v}
   for(const s of $('meus').children)s.hidden=![...s.querySelectorAll('.cartao')].some(c=>!c.hidden);
   $('nada').hidden=!!n;if(!n){const f=Object.keys(I).find(i=>sem(I[i].n).includes(t));$('nada').textContent=f?I[f].n+' não entra na conta destes sets.':'Nada com esse nome nas receitas.'}}
 $('busca').oninput=filtra;
 function conta3(){let c={peca:0,alma:0,mat:0};for(const i in cart){const n=S.tenho[i]||0;c[I[i].t]+=n;cart[i].c.classList.toggle('tem',!!n);sinc(cart[i].inp,i)}
+  c.peca+=prontas().reduce((a,r)=>a+Object.keys(r).length,0);
   const p=[];if(c.peca)p.push(pl(c.peca,'peça','peças'));if(c.alma)p.push(pl(c.alma,'alma','almas'));if(c.mat)p.push(pl(c.mat,'material','materiais'));
   $('marcados').textContent=p.length?'Marcado: '+p.join(', '):'Nada marcado ainda';$('ir4').textContent=p.length?'Calcular o que falta':'Não tenho nada, calcular do zero'}
 
