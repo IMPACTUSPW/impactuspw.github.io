@@ -110,9 +110,6 @@ body{padding:18px 14px 96px}h1{font-size:24px}h3{font-size:20px}
   <h1>Monte o set Dusk</h1>
   <p>Escolha as peças que cada personagem quer ter no final.</p>
   <div class="chips" id="quem" role="group" aria-label="Personagem"></div>
-  <h2 style="margin-top:26px">Conjunto pronto</h2>
-  <p>Preenche todas as peças do conjunto de uma vez. O resto você escolhe embaixo.</p>
-  <div class="chips" id="sets"></div>
   <div class="slots" id="slots"></div>
   <div class="calc"><span id="tot2" role="status"></span><button class="bt cheio" type="button" id="ir3">Continuar</button></div>
 </section>
@@ -606,7 +603,6 @@ const I={
 "807":{"n":"Pó de Esmeril","i":141,"t":"mat"},
 "817":{"n":"Carvão de Pedra","i":97,"t":"mat"}};
 const MATS=["15461", "15279", "15256", "15308", "15227", "15228", "15229", "15230", "15231", "15232", "15233", "15234", "15235", "15236", "15237", "15238", "15239", "15240", "15241", "15242", "15243", "15244", "15245", "15246", "15247", "15248", "15249", "15250", "15251", "15252", "15253", "15254", "15255", "15257", "15258", "15259", "15260", "15261", "15262", "15263", "15264", "15265", "15266", "15267", "15268", "15269", "15270", "15271", "15272", "15273", "15274", "15275", "15276", "15277", "15278", "15280", "15281", "15282", "15283", "15284", "15285", "15286", "15287", "15288", "15289", "15290", "15291", "15292", "15293", "15294", "15295", "15296", "15297", "15298", "15299", "15300", "15301", "15302", "15303", "15304", "15305", "15306", "15307", "15309", "15310", "15311", "797", "802", "807", "817"];
-const SETS=[["Rei Leão", 99, "Pesada", ["14928", "14934", "14940", "14946", "15004", "15016"]], ["Asura", 99, "Leve", ["14976", "14982", "14988", "14994", "15012", "15025"]], ["Sábio", 99, "Mágica", ["14952", "14958", "14964", "14970", "15008", "15021"]], ["Rei Insano", 90, "Pesada", ["14927", "14933", "14939", "14945"]], ["General Voador", 90, "Leve", ["14975", "14981", "14987", "14993"]], ["Profeta", 90, "Mágica", ["14951", "14957", "14963", "14969"]]]; // conjuntos do jogo: nome, nível, tipo, peças
 const SLOTS=[['arma','Arma'],['elmo','Elmo'],['corpo','Peitoral'],['perna','Perneira'],['bota','Bota'],['bracelete','Bracelete'],['capa','Capa'],['colar','Colar'],['ornamento','Ornamento'],['anel1','Anel 1'],['anel2','Anel 2']];
 const NPC={arma:'Armas do Crepúsculo',colar:'Jóias do Crepúsculo',ornamento:'Jóias do Crepúsculo',anel:'Jóias do Crepúsculo'};
 const ESS='15461',MAX=99999,CH='dusk-v1',lugar=s=>s.startsWith('anel')?'anel':s;
@@ -655,7 +651,6 @@ $('mais').onclick=()=>{S.pers.push({nome:'',set:{}});salvar();passo1();$('nome'+
 
 function passo2(){const p=S.pers[S.ativo];
   $('quem').replaceChildren(...S.pers.map((_,i)=>{const b=bot(nomeP(i),()=>{S.ativo=i;salvar();passo2()});b.setAttribute('aria-pressed',i===S.ativo);return b}));$('quem').hidden=S.pers.length<2;
-  $('sets').replaceChildren(...SETS.map(([n,l,k,its])=>{const b=bot(n,()=>{const v={...p.set};for(const x of its)p.set[I[x].s]=x;salvar();passo2();avisar(n+' colocado em '+nomeP(S.ativo)+'.',()=>{p.set=v;passo2()})});b.append(el('small','',k+' '+l+' · '+its.length+' peças'));return b}));
   $('slots').replaceChildren(...SLOTS.map(([s,r])=>{const x=p.set[s],b=bot('',()=>escolher(s,r),x?'tem':''),t=el('span');
     t.append(el('small','',r),el('b','',x?I[x].n:'Escolher'));if(x)t.append(el('small','',['Nível '+I[x].l,I[x].k].filter(Boolean).join(' · ')));
     const v=el('span','vazio','+');v.setAttribute('aria-hidden','true');b.append(x?icone(x):v,t);return b}));
