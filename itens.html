@@ -101,7 +101,7 @@ body{padding:18px 14px 96px}h1{font-size:24px}h3{font-size:20px}
 .forja .nm{font-weight:600}.forja .pq,.forja .ob{font-size:13px;color:var(--suave)}.forja.ok{border-color:#2f6a4a;background:#10201a}.forja.ok .nm{text-decoration:line-through;color:var(--suave)}
 .lado{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;scrollbar-gutter:stable;scrollbar-width:thin;padding-right:18px}
 .mt{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid #1d1b23}.mt .ic{--t:32px}.mt span{flex:1;min-width:0;line-height:1.3;font-weight:600;font-size:15px}
-.mt b{min-width:3ch;text-align:right;flex:none;color:var(--ouro);font-size:20px;font-variant-numeric:tabular-nums}.mt.ok{opacity:.5}.mt.ok b{color:var(--ok)}
+.mt b{min-width:3.6ch;text-align:right;flex:none;color:var(--ouro);font-size:20px;font-variant-numeric:tabular-nums}.mt.ok{opacity:.5}.mt.ok b{color:var(--ok)}
 .mini .ic.ja{box-shadow:0 0 0 2px var(--ok)}
 @media (max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}.lado{position:static;max-height:none;padding-right:0}}
 @media (prefers-reduced-motion:reduce){.barra i{transition:none}}
@@ -1142,7 +1142,7 @@ function passo4(){G=grupos();fr=[];mat={};$('so').checked=S.so;$('ess').checked=
   S.pers.forEach((p,pi)=>{const rs=SLOTS.filter(([s])=>p.set[s]).map(([s,nome])=>{const x=p.set[s];return item(x,nome+' · NPC '+NPC[I[x].p],v=>v?forjar(pi,s):desforjar(pi,s),(f,pr)=>({ok:!!pr[pi][s]}))});
     if(rs.length)itens.append(bl(nomeP(pi),rs))});
   lado.append(el('h2','','Materiais que você precisa'));
-  for(const m of G.mats){const d=el('div','mt'),t=el('span','',I[m].n),b=el('b');if(I[m].x)d.title=I[m].x;d.append(icone(m),t,b);lado.append(d);mat[m]={d,b}}
+  for(const m of G.mats){const d=el('div','mt'),t=el('span','',I[m].n),b=el('b');if(I[m].x)d.title=I[m].x;d.append(icone(m),b,t);lado.append(d);mat[m]={d,b}}
   lado.append(el('p','','Já descontado o que você informou no passo 3.'));
   $('lista').replaceChildren(itens,lado);atualizar()}
 function atualizar(){const{falta}=calcular(G.al,S.tenho),z0=calcular(G.al,{}).falta,pr=prontas();
