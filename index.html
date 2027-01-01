@@ -82,7 +82,7 @@ header{padding:52px 5% 56px!important}
     </div>
   </div>
   <div class="menu">
-    <a href="#gratis"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M4 20h16"/></svg><span><b>Interface grátis</b><small>Baixar agora</small></span></a>
+    <a id="baixar" href="https://github.com/IMPACTUSPW/impactuspw.github.io/releases/latest/download/Interface-IMPACTUSPW.exe"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M4 20h16"/></svg><span><b>Interface grátis</b><small id="versao">Baixar agora</small></span></a>
     <a href="#premium"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z"/></svg><span><b>Interface Premium</b><small>Monte a sua</small></span></a>
     <a href="#mercado"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16h16M8 15l4-5 3 3 5-7"/></svg><span><b>Mercado e farm</b><small>Análise e calculadora</small></span></a>
     <a href="livros.html" class="calc" data-t="Calculadora de livros divinos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 4 5v13.5c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5c-3-.5-6 0-8 1.5zm0 0V20"/></svg><span><b>Livros divinos</b><small>Calculadora</small></span></a>
@@ -97,11 +97,6 @@ header{padding:52px 5% 56px!important}
   <div style="font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:8px;color:#d9d7d0">CANAL IMPACTUSPW APRESENTA</div>
   <h1 style="margin:10px auto 12px;max-width:900px;font-family:Cinzel,serif;font-weight:900;font-size:60px;line-height:1.12;color:#f4d68a">Interface para Perfect World 1.2.6</h1>
   <p style="margin:0 auto 34px;max-width:640px;font-size:19px">Veja mais, reaja antes. Mapas com objetivos, efeitos visíveis de longe e HP em porcentagem, instalados por um único executável.</p>
-  <div style="display:flex;flex-wrap:wrap;gap:18px;justify-content:center;align-items:center">
-    <a id="baixar" href="https://github.com/IMPACTUSPW/impactuspw.github.io/releases/latest/download/Interface-IMPACTUSPW.exe" style="display:inline-block;background:#f4d68a;color:#16120a;font-weight:800;font-size:22px;padding:22px 48px;border-radius:8px;box-shadow:0 0 40px rgba(244,214,138,0.35)">BAIXAR GRÁTIS</a>
-    <a href="#premium" style="display:inline-block;border:2px solid #f4d68a;color:#f4d68a;font-weight:800;font-size:18px;padding:20px 32px;border-radius:8px;background:rgba(10,10,14,0.6)">CONHECER A PREMIUM</a>
-  </div>
-  <div style="margin-top:18px;font-size:14px;color:#bdbbb4" id="versao">Windows</div>
   </div>
 </header>
 
@@ -328,22 +323,6 @@ header{padding:52px 5% 56px!important}
   </div>
 </section>
 
-<section id="mercado" style="padding:72px 5%;background:#111015;border-top:1px solid #26242c">
-  <div style="max-width:1100px;margin:0 auto;border:2px solid #b8934a;border-radius:16px;background:#14110d;padding:48px;display:flex;flex-wrap:wrap;gap:40px;align-items:center;justify-content:space-between">
-    <div style="flex:1 1 380px">
-      <div style="font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:4px;color:#bdbbb4">FERRAMENTA</div>
-      <h2 style="margin:4px 0 16px;font-family:Cinzel,serif;font-size:38px;line-height:1.15;color:#f4d68a">Análise de mercado e calculadora de farm</h2>
-      <p style="margin:0;font-size:17px;color:#eceae4">Ferramenta para acompanhar preços do mercado e calcular o rendimento do seu farm no The Classic PW126.</p>
-    </div>
-    <a href="Analise-Mercado-Calculadora-Farm.rar" download style="display:inline-block;background:#f4d68a;color:#16120a;font-weight:800;font-size:18px;padding:20px 36px;border-radius:8px;white-space:nowrap">BAIXAR FERRAMENTA</a>
-  </div>
-  <div style="max-width:1100px;margin:28px auto 0">
-    <video controls preload="metadata" playsinline style="width:100%;max-width:700px;display:block;margin:0 auto;border-radius:12px;border:1px solid #26242c;background:#000">
-      <source src="tutorial-calculadora-farm.mp4" type="video/mp4">
-    </video>
-    <p style="text-align:center;margin:14px 0 0;font-size:14px;color:#bdbbb4">Vídeo: como instalar e usar a ferramenta.</p>
-  </div>
-</section>
 
 <section style="padding:72px 5%;display:flex;flex-wrap:wrap;gap:40px;justify-content:center;align-items:center">
   <img loading="lazy" src="img/banner.jpg" alt="Banner do canal Impactus" style="flex:1 1 360px;max-width:520px;width:100%;border-radius:12px">
@@ -379,6 +358,22 @@ header{padding:52px 5% 56px!important}
   </form>
   <div class="feito" id="insOk" tabindex="-1" hidden><p></p><p>Fique de olho no Discord do canal e aqui no site para ver o resultado.</p><button class="ok" type="button">Fechar</button></div>
 </dialog>
+<dialog id="mercado" aria-labelledby="merT" style="width:min(760px,calc(100% - 24px));max-height:calc(100% - 24px);padding:0;border:1px solid #b8934a;border-radius:14px;background:#14110d;color:#eceae4;font-family:Inter,sans-serif">
+  <button type="button" aria-label="Fechar" autofocus style="position:absolute;top:14px;right:14px;width:44px;height:44px;border:1px solid #b8934a;border-radius:8px;background:#14110d;color:#f4d68a;font-size:24px;line-height:1;cursor:pointer">×</button>
+  <div style="padding:26px 26px 24px;text-align:center">
+    <h2 id="merT" style="margin:0 44px 10px;font-family:Cinzel,serif;font-size:26px;line-height:1.2;color:#f4d68a">Análise de mercado e calculadora de farm</h2>
+    <p style="margin:0 0 18px;font-size:15px;line-height:1.5">Acompanhe preços do mercado e calcule o rendimento do seu farm no The Classic PW126.</p>
+    <a href="Analise-Mercado-Calculadora-Farm.rar" download style="display:inline-block;background:#f4d68a;color:#16120a;font-weight:800;font-size:17px;padding:15px 32px;border-radius:8px">BAIXAR FERRAMENTA</a>
+    <video controls preload="metadata" playsinline style="width:100%;max-height:55vh;display:block;margin:20px auto 0;border-radius:10px;border:1px solid #26242c;background:#000"><source src="tutorial-calculadora-farm.mp4" type="video/mp4"></video>
+    <p style="margin:10px 0 0;font-size:13px;color:#bdbbb4">Vídeo: como instalar e usar a ferramenta.</p>
+  </div>
+</dialog>
+<script>
+(()=>{const d=document.getElementById('mercado');
+document.querySelector('a[href="#mercado"]').addEventListener('click',e=>{if(!d.showModal)return;e.preventDefault();d.showModal();document.documentElement.style.overflow='hidden';});
+d.querySelector('button').onclick=()=>d.close();d.addEventListener('click',e=>{if(e.target===d)d.close();});
+d.addEventListener('close',()=>{d.querySelector('video').pause();document.documentElement.style.overflow='';});})();
+</script>
 <dialog id="livros" aria-label="Calculadora de livros divinos" style="width:min(1000px,100%);height:min(940px,100%);max-width:none;max-height:none;padding:0;border:1px solid #b8934a;border-radius:14px;background:#0a0a0e;overflow:hidden">
   <button type="button" aria-label="Fechar" autofocus style="position:absolute;top:14px;right:22px;width:44px;height:44px;border:1px solid #b8934a;border-radius:8px;background:#14110d;color:#f4d68a;font-size:24px;line-height:1">×</button>
   <iframe title="Calculadora de livros divinos" style="display:block;width:100%;height:100%;border:0"></iframe>
@@ -437,10 +432,10 @@ pedido.addEventListener('submit',async e=>{e.preventDefault();
   botao.disabled=false;});
 // versão e data vêm da última release do GitHub
 fetch('https://api.github.com/repos/IMPACTUSPW/impactuspw.github.io/releases/latest').then(r=>{
-  if(r.status===404){const b=document.getElementById('baixar');b.textContent='DOWNLOAD EM BREVE';b.removeAttribute('href');return null;}
+  if(r.status===404){const b=document.getElementById('baixar');b.querySelector('small').textContent='Download em breve';b.removeAttribute('href');return null;}
   return r.ok?r.json():null;
 }).then(d=>{if(!d)return;
-  document.getElementById('versao').textContent='Versão '+d.tag_name.replace(/^v/i,'')+' · atualizada em '+new Date(d.published_at).toLocaleDateString('pt-BR')+' · Windows';
+  document.getElementById('versao').textContent='Baixar versão '+d.tag_name.replace(/^v/i,'');
 }).catch(()=>{});
 </script>
 </body>
