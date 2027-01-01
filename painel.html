@@ -17,13 +17,49 @@ li{margin:0 0 14px;padding:14px 16px;border:1px solid #383128;border-radius:10px
 li b a{font-size:16px}
 li p{margin:6px 0 0;color:#bdbbb4;font-size:14px}
 code{background:#1f1b14;padding:2px 6px;border-radius:4px;font-size:13px}
+.sor{padding:20px;border:1px solid #b8934a;border-radius:12px;background:#14110d}
+.sor h3{margin:26px 0 4px;font-size:17px;color:#f4d68a}.sor p{margin:4px 0 0;color:#bdbbb4;font-size:14px}
+.sor label{display:block;margin-top:12px;font-size:14px;font-weight:600}
+.sor input{box-sizing:border-box;width:100%;min-height:46px;margin-top:5px;padding:10px 12px;border:1px solid #5b4b2a;border-radius:8px;background:#0e0c08;color:#fff;font:inherit;font-size:16px}
+.sor button.b{min-height:46px;margin-top:14px;padding:10px 20px;border:1px solid #f4d68a;border-radius:8px;background:#f4d68a;color:#16120a;font:inherit;font-weight:800;cursor:pointer}
+.sor button.b.v{background:transparent;color:#f4d68a}.sor button.b:disabled{opacity:.55;cursor:default}
+.sor :focus-visible,a:focus-visible{outline:2px solid #fff1c4;outline-offset:2px}
+.sor .bloco{padding-bottom:22px;border-bottom:1px solid #383128}.sor .bloco:last-of-type{border:0;padding-bottom:0}
+.nomes{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:0 12px}
+#previa{margin-top:10px;border:1px solid #383128;border-radius:10px;overflow:hidden}
+#msg{margin-top:14px;padding:12px 14px;border-radius:8px;background:#10201a;color:#b8ecc8;font-size:15px}#msg.ruim{background:#3a1512;color:#ffd0c8}
+[hidden]{display:none!important}
 </style>
+<link rel="stylesheet" href="sorteio.css">
 </head>
 <body>
 <main>
 <p><a href="./">← Voltar ao site</a></p>
 <h1>Painel do projeto IMPACTUSPW</h1>
 <p style="color:#9d9b95">Página só para você. Favorite para achar rápido. Ninguém chega aqui pelo menu do site.</p>
+
+<h2>Sorteio mensal</h2>
+<div class="sor">
+  <label style="margin-top:0">Senha de administrador<input id="senha" type="password" autocomplete="current-password"></label>
+  <p>A mesma da página de liberar pedidos.</p>
+  <h3>No site agora</h3>
+  <div id="previa"></div>
+  <p id="msg" role="status" hidden></p>
+  <form class="bloco" id="fAbrir">
+    <h3>Destacar o sorteio</h3><p>Deixa o botão dourado brilhando com a sua frase.</p>
+    <label>Mês do sorteio<input id="mesA" required maxlength="40" placeholder="fevereiro/2027"></label>
+    <label>Frase do botão<input id="frase" required maxlength="140" placeholder="Inscrições para o sorteio de fevereiro rolando!"></label>
+    <button class="b">Destacar no site</button>
+  </form>
+  <form class="bloco" id="fVenc">
+    <h3>Mostrar os vencedores</h3><p>Mostra o quadro com os nomes. As inscrições continuam abertas.</p>
+    <label>Mês do sorteio<input id="mesV" required maxlength="40" placeholder="janeiro/2027"></label>
+    <div class="nomes" id="nomes"></div>
+    <button class="b v" type="button" id="maisNome">Mais um vencedor</button> <button class="b">Mostrar vencedores</button>
+  </form>
+  <div class="bloco"><h3>Voltar ao normal</h3><p>Tira o destaque ou os vencedores. O botão continua no site.</p><button class="b v" type="button" id="normal">Voltar ao normal</button></div>
+</div>
+<ul style="margin-top:14px"><li><b><a href="https://docs.google.com/spreadsheets/d/1vAHH-TENKWrMGOvnrux7JpOp4arjidFXWkl1ksh0XFk/edit" target="_blank">Planilha com as inscrições</a></b><p>Folha <code>Sorteio</code>: data, nick, Discord e ID.</p></li></ul>
 
 <h2>O site em si</h2>
 <ul>
@@ -66,5 +102,26 @@ code{background:#1f1b14;padding:2px 6px;border-radius:4px;font-size:13px}
 </ul>
 
 </main>
+<script src="sorteio.js"></script>
+<script>
+const $=i=>document.getElementById(i);let frasePropria=false;
+try{$('senha').value=sessionStorage.getItem('senha')||''}catch{}
+function campoNome(v){const n=$('nomes').children.length+1,l=document.createElement('label'),i=document.createElement('input');i.maxLength=60;i.value=v||'';i.className='nome';l.append(n+'º vencedor',i);$('nomes').append(l);$('maisNome').hidden=n>9;return i}
+for(let i=0;i<3;i++)campoNome();$('maisNome').onclick=()=>campoNome().focus();
+function aviso(t,ruim){$('msg').textContent=t;$('msg').className=ruim?'ruim':'';$('msg').hidden=false}
+function mostra(e){$('previa').replaceChildren(sorteioFaixa(e,()=>{}))}
+$('mesA').oninput=()=>{if(!frasePropria){const m=$('mesA').value.split('/')[0].trim();$('frase').value=m?'Inscrições para o sorteio de '+m+' rolando!':''}};
+$('frase').oninput=()=>{frasePropria=!!$('frase').value.trim()};
+sorteioApi().then(x=>{const e=sorteioLimpo(x);mostra(e);if(e.modo==='inscricoes'&&!$('mesV').value)$('mesV').value=e.mes}).catch(x=>aviso(x.message,true));
+async function publicar(b,dados,ok){const s=$('senha').value;if(!s){aviso('Digite a senha de administrador primeiro.',true);$('senha').focus();return}
+  const t=b.textContent;b.disabled=true;b.textContent='Salvando...';
+  try{const e=sorteioLimpo(await sorteioApi({acao:'publicar',senha:s,...dados}));mostra(e);aviso(ok);try{sessionStorage.setItem('senha',s)}catch{}}
+  catch(x){aviso(x.message,true)}
+  b.disabled=false;b.textContent=t;$('msg').scrollIntoView({block:'center',behavior:'smooth'})}
+$('fAbrir').onsubmit=e=>{e.preventDefault();publicar(e.submitter,{modo:'inscricoes',mes:$('mesA').value,frase:$('frase').value},'Destaque publicado no site.').then(()=>{$('mesV').value=$('mesA').value})};
+$('fVenc').onsubmit=e=>{e.preventDefault();const n=[...document.querySelectorAll('.nome')].map(i=>i.value.trim()).filter(Boolean);if(!n.length){aviso('Escreva pelo menos um vencedor.',true);return}
+  if(!confirm('Mostrar no site como vencedores de '+$('mesV').value.trim()+': '+n.join(', ')+'?'))return;publicar(e.submitter,{modo:'vencedores',mes:$('mesV').value,nomes:n},'Vencedores no site.')};
+$('normal').onclick=e=>publicar(e.currentTarget,{modo:'normal'},'O botão voltou ao normal.');
+</script>
 </body>
 </html>
