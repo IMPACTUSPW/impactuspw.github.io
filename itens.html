@@ -99,11 +99,11 @@ body{padding:18px 14px 96px}h1{font-size:24px}h3{font-size:20px}
 .forja{display:flex;align-items:center;gap:12px;margin-top:8px;padding:12px;border:1px solid var(--linha);border-radius:10px;background:var(--caixa);cursor:pointer}
 .forja input{width:26px;height:26px;flex:none;accent-color:#3f9d5a}.forja .txt{flex:1;min-width:0;line-height:1.35}.forja span span{display:block}
 .forja .nm{font-weight:600}.forja .pq,.forja .ob{font-size:13px;color:var(--suave)}.forja.ok{border-color:#2f6a4a;background:#10201a}.forja.ok .nm{text-decoration:line-through;color:var(--suave)}
-.lado{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
+.lado{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;scrollbar-gutter:stable;scrollbar-width:thin;padding-right:18px}
 .mt{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid #1d1b23}.mt .ic{--t:32px}.mt span{flex:1;min-width:0;line-height:1.3;font-weight:600;font-size:15px}
-.mt b{color:var(--ouro);font-size:20px;font-variant-numeric:tabular-nums}.mt.ok{opacity:.5}.mt.ok b{color:var(--ok)}
+.mt b{min-width:3ch;text-align:right;flex:none;color:var(--ouro);font-size:20px;font-variant-numeric:tabular-nums}.mt.ok{opacity:.5}.mt.ok b{color:var(--ok)}
 .mini .ic.ja{box-shadow:0 0 0 2px var(--ok)}
-@media (max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}.lado{position:static;max-height:none}}
+@media (max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}.lado{position:static;max-height:none;padding-right:0}}
 @media (prefers-reduced-motion:reduce){.barra i{transition:none}}
 </style>
 </head>
