@@ -1,0 +1,749 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Calculadora Dusk</title>
+<meta name="claude:search" content="Calculadora de forja dos itens Dusk (Crepúsculo) de Perfect World 1.2.6. A pessoa cria até 6 personagens, monta o set de cada um com arma, armadura e acessórios, marca o que já tem e vê tudo que falta somado: peças, almas e materiais. Tela escura com dourado.">
+<meta name="description" content="Monte o set Dusk de até 6 personagens e veja peças, almas e materiais que faltam. Perfect World 1.2.6.">
+<link rel="icon" href="img/logo.jpg">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--ouro:#f4d68a;--ouro2:#b8934a;--caixa:#14131a;--linha:#2a2831;--texto:#eceae4;--suave:#bdbbb4;--ok:#8fd19e}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:#0a0a0e;color:var(--texto);font:16px/1.5 Inter,system-ui,sans-serif;padding:24px 20px 96px}
+main{max-width:920px;margin:0 auto}
+h1,h2,h3{font-family:Cinzel,Georgia,serif;color:var(--ouro);line-height:1.2;margin:0}
+h1{font-size:30px}h2{font-size:24px}h3{font-size:22px}
+p{margin:6px 0 0;color:var(--suave)}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ouro);outline-offset:2px}
+.ic{--t:40px;display:block;flex:none;width:var(--t);height:var(--t);border-radius:4px;background:url(img/dusk.webp) 0 0/calc(var(--t)*16) auto;background-position:calc(var(--t)*-1*var(--c)) calc(var(--t)*-1*var(--l))}
+.bt{background:transparent;border:1px solid var(--ouro2);color:var(--ouro);border-radius:8px;padding:10px 16px;font-weight:600;min-height:44px}
+.bt:hover{background:#221c11}.bt:disabled{opacity:.45;cursor:default}
+.cheio{background:var(--ouro);color:#16120a;border-color:var(--ouro);font-weight:800}.cheio:hover{background:#ffe7a8}
+.campo{width:100%;padding:12px 14px;background:var(--caixa);border:1px solid #4a4555;border-radius:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chips button{min-height:44px;padding:8px 14px;border-radius:8px;border:1px solid var(--linha);background:var(--caixa);font-weight:600}
+.chips button small{display:block;font-weight:400;font-size:13px;color:var(--suave);line-height:1.2}
+.chips button:hover{border-color:var(--ouro)}
+.chips button[aria-pressed=true]{background:var(--ouro);color:#16120a;border-color:var(--ouro)}
+.passos{display:flex;flex-wrap:wrap;gap:8px;margin:0 56px 22px 0;padding:0;list-style:none}
+.passos button{min-height:44px;padding:6px 14px;border:1px solid var(--linha);border-radius:8px;background:transparent;color:var(--suave);font-weight:600;font-size:14px;line-height:1.2}
+.passos button[aria-current]{border-color:var(--ouro);color:var(--ouro);background:#221c11}.passos button:disabled{opacity:.45;cursor:default}
+/* personagens */
+.pers{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;margin:20px 0 14px}
+.per{display:flex;flex-direction:column;gap:12px;padding:16px;border:1px solid var(--linha);border-radius:12px;background:var(--caixa)}
+.per label{font-size:14px;color:var(--suave)}
+.per .campo{margin-top:4px;background:#0e0d12;font-weight:600}
+.mini{display:flex;flex-wrap:wrap;gap:6px;min-height:32px;align-items:center;color:var(--suave);font-size:14px}.mini .ic{--t:32px}
+.per .ac{display:flex;gap:8px;margin-top:auto}.per .ac .cheio{flex:1}
+/* set */
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px;margin-top:22px}
+.slots button{display:flex;align-items:center;gap:12px;text-align:left;min-height:72px;padding:12px;border:1px dashed #4a4555;border-radius:10px;background:transparent;line-height:1.3}
+.slots button.tem{border:1px solid var(--ouro2);background:#1b1710}.slots button:hover{border-color:var(--ouro)}
+.slots small{display:block;color:var(--suave);font-size:13px}.slots b{font-weight:600}
+.vazio{width:40px;height:40px;flex:none;border-radius:4px;background:#1d1b23;display:grid;place-items:center;font-size:22px;color:var(--suave)}
+dialog{width:min(760px,calc(100% - 20px));max-height:calc(100% - 20px);padding:0;border:1px solid var(--ouro2);border-radius:14px;background:#0e0d12;color:inherit}
+dialog::backdrop{background:#000b}
+.dt{position:sticky;top:0;z-index:1;background:#0e0d12;padding:18px 18px 14px;border-bottom:1px solid var(--linha)}
+.dt>div:first-child{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.ops{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;padding:16px 18px 20px}
+.ops button{display:flex;align-items:center;gap:12px;text-align:left;min-height:64px;padding:10px;border:1px solid var(--linha);border-radius:10px;background:var(--caixa);font-weight:600;line-height:1.3}
+.ops button:hover,.ops button[aria-pressed=true]{border-color:var(--ouro)}.ops small{display:block;font-weight:400;font-size:13px;color:var(--suave)}
+/* tenho */
+.bloco{margin-top:30px}
+.bloco>header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding-bottom:10px;border-bottom:1px solid var(--linha)}
+.bloco header span{color:var(--suave);font-size:14px;text-align:right}
+.meu{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px;margin-top:12px}
+.cartao{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:12px;border:1px solid var(--linha);border-radius:10px;background:var(--caixa)}
+.cartao .nm{flex:1;min-width:0;font-weight:600;line-height:1.3}.cartao .nm small{display:block;font-weight:400;font-size:13px;color:var(--suave)}
+.cartao .passo{flex:1 0 100%}.cartao.tem{border-color:var(--ouro);background:#221c11}
+.calc{position:sticky;bottom:12px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 18px;margin-top:28px;padding:14px 16px;border:1px solid var(--ouro2);border-radius:12px;background:#1b1710;box-shadow:0 8px 30px #000a}
+.passo{display:flex;height:44px;border:1px solid #4a4555;border-radius:8px;overflow:hidden;background:var(--caixa)}
+.passo button{width:44px;flex:none;border:0;background:#211f29;font-size:20px;line-height:1}.passo button:hover{background:#322e3d}
+.passo input{flex:1;min-width:0;width:0;border:0;background:transparent;text-align:center;font-weight:600;-moz-appearance:textfield;appearance:textfield}
+.passo input::-webkit-inner-spin-button{appearance:none;margin:0}.passo input:focus-visible{outline-offset:-2px}
+/* falta */
+.resumo{margin-top:20px;padding:20px;border:1px solid var(--ouro2);border-radius:14px;background:#14110d}
+.barra{height:10px;border-radius:5px;background:#2a2418;overflow:hidden}.barra i{display:block;height:100%;background:var(--ouro);transition:width .25s}
+.numeros{display:flex;flex-wrap:wrap;gap:8px 28px;margin-top:14px;font-variant-numeric:tabular-nums}.numeros b{color:var(--ouro);font-size:20px}
+.cada{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px 22px;margin-top:18px;padding-top:16px;border-top:1px solid #383128}
+.cada b{display:block}.cada small{color:var(--suave);font-size:13px}.cada .mini{margin-top:6px}
+.cada .ic{opacity:.45}.cada .ic.ja{opacity:1;box-shadow:0 0 0 2px var(--ok)}
+.pronto{margin-top:20px;padding:18px 20px;border-radius:14px;background:#10201a;border:1px solid #2f6a4a}.pronto h3{color:var(--ok);font-size:19px}
+.pronto ul{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}.pronto li{display:flex;align-items:center;gap:12px}
+.pronto li span{flex:1;min-width:0;font-weight:600;line-height:1.3}.pronto small{display:block;font-weight:400;color:var(--suave)}.pronto .bt{flex:none;min-width:124px}
+.so{display:flex;align-items:center;gap:10px;min-height:44px;margin-top:10px;cursor:pointer}.so input{width:20px;height:20px;flex:none;accent-color:var(--ouro)}
+.item{display:grid;grid-template-columns:48px minmax(0,1fr) 74px 148px 74px;gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid #1d1b23}
+.item>.ic{--t:48px}.item .nm{font-weight:600;line-height:1.3}
+.item .pq{font-size:13px;color:var(--ouro);line-height:1.4}
+.rec{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:6px;font-size:13px;color:var(--suave)}.rec span{display:inline-flex;align-items:center;gap:6px}.rec .ic{--t:22px;border-radius:3px}
+.q{text-align:center;font-variant-numeric:tabular-nums}.q small{display:block;font-size:12px;color:var(--suave);line-height:1.3}.q b{font-size:20px;line-height:1.3}
+.tenho small{margin-bottom:4px}.item .falta b{color:var(--ouro)}.item.ok .falta b{color:var(--ok)}
+.item.ok>.ic,.item.ok .nm,.item.ok .rec,.item.ok .pq{opacity:.6}
+.nota{display:block;margin-top:6px;font-size:13px;font-weight:600;color:var(--ok)}
+.rodape{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;margin-top:32px;font-size:14px;color:var(--suave)}
+.aviso{position:fixed;left:50%;bottom:136px;transform:translateX(-50%);z-index:5;display:flex;align-items:center;gap:14px;width:max-content;max-width:calc(100% - 32px);background:#26232e;border:1px solid #4a4555;border-radius:10px;padding:8px 8px 8px 18px;box-shadow:0 8px 30px #000a}
+@media (max-width:640px){
+body{padding:18px 14px 96px}h1{font-size:24px}h3{font-size:20px}
+.passos{gap:6px}.passos button{padding:6px 10px;font-size:13px}
+.pers,.slots,.meu,.ops{grid-template-columns:minmax(0,1fr)}
+.cartao .passo{flex:0 0 136px}.calc .bt{flex:1 0 100%}.resumo{padding:16px}
+.item{grid-template-columns:48px 1fr 148px 1fr;gap:10px 12px}.item .txt{grid-column:2/-1}.item .precisa{grid-column:1/3}
+}
+@media (prefers-reduced-motion:reduce){.barra i{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<ol class="passos" aria-label="Passos">
+  <li><button type="button" id="p1">1. Personagens</button></li><li><button type="button" id="p2">2. Sets</button></li><li><button type="button" id="p3">3. O que já tenho</button></li><li><button type="button" id="p4">4. O que falta</button></li>
+</ol>
+<section id="s1">
+  <h1>Para quais personagens?</h1>
+  <p>Até 6 de uma vez. No final, a conta sai somada.</p>
+  <div class="pers" id="pers"></div>
+  <button class="bt" type="button" id="mais">Adicionar personagem</button>
+</section>
+<section id="s2" hidden>
+  <h1>Monte o set Dusk</h1>
+  <p>Escolha as peças que cada personagem quer ter no final.</p>
+  <div class="chips" id="quem" role="group" aria-label="Personagem"></div>
+  <h2 style="margin-top:26px">Conjunto pronto</h2>
+  <p>Preenche todas as peças do conjunto de uma vez. O resto você escolhe embaixo.</p>
+  <div class="chips" id="sets"></div>
+  <div class="slots" id="slots"></div>
+  <div class="calc"><span id="tot2" role="status"></span><button class="bt cheio" type="button" id="ir3">Continuar</button></div>
+</section>
+<section id="s3" hidden>
+  <h1>O que você já tem?</h1>
+  <p>Some o que está em todos os personagens e no banco: peças, almas e materiais. Não marque o que já foi gasto em uma peça melhor.</p>
+  <input class="campo" style="margin-top:18px" id="busca" type="search" placeholder="Buscar peça, alma ou material" aria-label="Buscar peça, alma ou material">
+  <p id="nada" hidden></p>
+  <div id="meus"></div>
+  <div class="calc"><span id="marcados" role="status"></span><button class="bt cheio" type="button" id="ir4"></button></div>
+</section>
+<section id="s4" hidden>
+  <h1>O que falta</h1>
+  <p>Conseguiu mais alguma coisa? Some em "Tenho". Tudo se recalcula e fica salvo neste navegador.</p>
+  <div class="resumo"><div class="barra" role="progressbar" aria-label="Forjas concluídas" aria-valuemin="0" aria-valuemax="100" id="barra"><i></i></div><div class="numeros" id="numeros"></div><div class="cada" id="cada"></div></div>
+  <div class="pronto" id="pronto" hidden><h3>Dá para fazer agora</h3><ul></ul></div>
+  <label class="so" style="margin-top:18px"><input type="checkbox" id="so"> Mostrar só o que ainda falta</label>
+  <label class="so" style="margin-top:0"><input type="checkbox" id="ess"> Também vou forjar as Essências do Crepúsculo</label>
+  <div id="lista"></div>
+  <div class="rodape"><span>Receitas e ícones tirados do cliente do The Classic PW 1.2.6.</span><button class="bt" id="zerar" type="button">Zerar o que tenho</button></div>
+</section>
+</main>
+<dialog id="sel" aria-labelledby="selT"><div class="dt"><div><h2 id="selT"></h2><button class="bt" type="button" id="selX">Fechar</button></div><input class="campo" id="selB" type="search" placeholder="Buscar pelo nome" aria-label="Buscar pelo nome"><div class="chips" id="selN" role="group" aria-label="Nível"></div><div class="chips" id="selK" role="group" aria-label="Tipo"></div></div><div class="ops" id="ops"></div></dialog>
+<div class="aviso" id="aviso" role="status" hidden><span></span><button class="bt" type="button">Desfazer</button></div>
+<script>
+// n nome, i ícone, t tipo (peca, alma, mat), l nível, s lugar no set, k categoria,
+// m materiais na ordem do NPC, f peça que vira esta alma ao ser desmontada, x observação
+const I={
+"14797":{"n":"★Faca de Ossos","i":91,"t":"peca","l":60,"s":"arma","k":"Lâmina","m":[["15227",5],["15229",10],["15461",1]]},
+"14798":{"n":"★Lâmina do General Fantasma","i":126,"t":"peca","l":70,"s":"arma","k":"Lâmina","m":[["15230",5],["15238",10],["15321",1],["15461",2]]},
+"14799":{"n":"★Lâmina do Guerreiro","i":126,"t":"peca","l":70,"s":"arma","k":"Lâmina","m":[["15234",5],["15238",10],["15321",1],["15461",2]]},
+"14800":{"n":"★Lâmina do Dragão","i":180,"t":"peca","l":80,"s":"arma","k":"Lâmina","m":[["15248",8],["15241",8],["15256",16],["15322",1],["15461",9]]},
+"14801":{"n":"★Ponta de Shenluo","i":180,"t":"peca","l":80,"s":"arma","k":"Lâmina","m":[["15243",8],["15244",8],["15256",16],["15322",1],["15461",9]]},
+"14802":{"n":"★Lâmina do Poder","i":180,"t":"peca","l":80,"s":"arma","k":"Lâmina","m":[["15247",8],["15243",8],["15256",16],["15323",1],["15461",9]]},
+"14815":{"n":"★Espadas Duplas de Shenluo","i":200,"t":"peca","l":80,"s":"arma","k":"Espadas duplas","m":[["15243",8],["15242",8],["15256",16],["15461",9]]},
+"14803":{"n":"★Espada do Samurai","i":180,"t":"peca","l":80,"s":"arma","k":"Lâmina","m":[["15253",2],["15250",10],["15256",20],["15323",1],["15461",18]]},
+"14805":{"n":"★Ponta Demoníaca","i":46,"t":"peca","l":90,"s":"arma","k":"Lâmina","m":[["15271",8],["15260",8],["15279",16],["15324",1],["15461",12]]},
+"14806":{"n":"★Ponta Brilhante","i":46,"t":"peca","l":90,"s":"arma","k":"Lâmina","m":[["15270",8],["15261",8],["15279",16],["15325",1],["15461",12]]},
+"14807":{"n":"★Retalhador","i":46,"t":"peca","l":90,"s":"arma","k":"Lâmina","m":[["15272",8],["15257",8],["15279",16],["15326",1],["15461",12]]},
+"14808":{"n":"★Lâmina da Cavalaria","i":46,"t":"peca","l":90,"s":"arma","k":"Lâmina","m":[["15269",8],["15261",8],["15279",16],["15326",1],["15461",12]]},
+"14816":{"n":"★Espada do Dragão","i":79,"t":"peca","l":90,"s":"arma","k":"Espadas duplas","m":[["15271",8],["15258",8],["15279",16],["15335",1],["15461",12]]},
+"14804":{"n":"★Dragão: Lótus Vermelha","i":127,"t":"peca","l":90,"s":"arma","k":"Lâmina","m":[["15274",2],["15271",10],["15279",20],["15324",1],["15461",24]]},
+"14809":{"n":"★Ponta dos Sonhos","i":160,"t":"peca","l":99,"s":"arma","k":"Lâmina","m":[["15298",8],["15281",8],["15308",16],["15327",1],["15461",15]]},
+"14810":{"n":"★Ponta Escarlate","i":160,"t":"peca","l":99,"s":"arma","k":"Lâmina","m":[["15291",8],["15283",8],["15308",16],["15328",1],["15461",15]]},
+"14812":{"n":"★Lâmina Espiritual Sagrada","i":160,"t":"peca","l":99,"s":"arma","k":"Lâmina","m":[["15288",8],["15285",8],["15308",16],["15330",1],["15461",15]]},
+"14813":{"n":"★Espada da Escuridão","i":160,"t":"peca","l":99,"s":"arma","k":"Lâmina","m":[["15293",8],["15282",8],["15308",16],["15330",1],["15461",15]]},
+"14818":{"n":"★Espada da Destruição Negra","i":110,"t":"peca","l":99,"s":"arma","k":"Lâminas duplas","m":[["15306",2],["15293",10],["15308",20],["15461",30]]},
+"14817":{"n":"★Espada Aprisionadora","i":1,"t":"peca","l":99,"s":"arma","k":"Espadas duplas","m":[["15305",2],["15296",10],["15308",20],["15336",1],["15461",30]]},
+"14811":{"n":"★Retalhador da Presa Negra","i":0,"t":"peca","l":99,"s":"arma","k":"Lâmina","m":[["15304",2],["15297",10],["15308",20],["15329",1],["15461",30]]},
+"14814":{"n":"★★Lâmina Inigualável","i":37,"t":"peca","l":100,"s":"arma","k":"Lâmina","m":[["15309",1],["15334",1],["15331",1],["15332",1],["15333",1],["15461",58]]},
+"14839":{"n":"★Lança dos Ossos","i":168,"t":"peca","l":60,"s":"arma","k":"Lança","m":[["15227",5],["15229",10],["15461",1]]},
+"14840":{"n":"★Lança Longa de Jade","i":90,"t":"peca","l":70,"s":"arma","k":"Lança","m":[["15232",5],["15238",10],["15352",1],["15461",2]]},
+"14841":{"n":"★Lança Quebra-Armaduras","i":90,"t":"peca","l":70,"s":"arma","k":"Lança","m":[["15233",5],["15238",10],["15352",1],["15461",2]]},
+"14857":{"n":"★Lâmina em Chamas","i":161,"t":"peca","l":70,"s":"arma","k":"Espada longa","m":[["15235",5],["15238",10],["15461",2]]},
+"14842":{"n":"★Lança Dente de Sabre","i":140,"t":"peca","l":80,"s":"arma","k":"Lança","m":[["15247",8],["15240",8],["15256",16],["15353",1],["15461",9]]},
+"14844":{"n":"★Lança Coração do Demônio","i":140,"t":"peca","l":80,"s":"arma","k":"Lança","m":[["15248",8],["15239",8],["15256",16],["15353",1],["15461",9]]},
+"14845":{"n":"★Lança do Dragão","i":140,"t":"peca","l":80,"s":"arma","k":"Lança","m":[["15243",8],["15245",8],["15256",16],["15354",1],["15461",9]]},
+"14858":{"n":"★Lâmina Espectral","i":210,"t":"peca","l":80,"s":"arma","k":"Espada longa","m":[["15243",8],["15246",8],["15256",16],["15366",1],["15461",9]]},
+"14843":{"n":"★Coração de Jade Prismática","i":140,"t":"peca","l":80,"s":"arma","k":"Lança","m":[["15255",2],["15248",10],["15256",20],["15353",1],["15461",18]]},
+"14859":{"n":"★Espada Demoníaca Flamejante","i":23,"t":"peca","l":80,"s":"arma","k":"Espada longa","m":[["15255",2],["15250",10],["15256",20],["15366",1],["15461",18]]},
+"14846":{"n":"★Lança Devoradora de Almas","i":11,"t":"peca","l":90,"s":"arma","k":"Lança","m":[["15266",8],["15267",8],["15279",16],["15355",1],["15461",12]]},
+"14847":{"n":"★Lança do Leão Insano","i":11,"t":"peca","l":90,"s":"arma","k":"Lança","m":[["15271",8],["15257",8],["15279",16],["15355",1],["15461",12]]},
+"14848":{"n":"★Lança do Deserto","i":11,"t":"peca","l":90,"s":"arma","k":"Lança","m":[["15265",8],["15267",8],["15279",16],["15356",1],["15461",12]]},
+"14850":{"n":"★Lança Esmaga-Meteoros","i":11,"t":"peca","l":90,"s":"arma","k":"Lança","m":[["15265",8],["15268",8],["15279",16],["15357",1],["15461",12]]},
+"14860":{"n":"★Espada do Olho Fantasma","i":23,"t":"peca","l":90,"s":"arma","k":"Espada longa","m":[["15274",2],["15269",10],["15279",20],["15367",1],["15461",24]]},
+"14849":{"n":"★Lança do Dragão Infernal","i":179,"t":"peca","l":90,"s":"arma","k":"Lança","m":[["15278",2],["15268",10],["15279",20],["15357",1],["15461",24]]},
+"14851":{"n":"★Lança Longa Fantasma","i":104,"t":"peca","l":99,"s":"arma","k":"Lança","m":[["15297",8],["15281",8],["15308",16],["15358",1],["15461",15]]},
+"14852":{"n":"★Lança da Grande Besta","i":104,"t":"peca","l":99,"s":"arma","k":"Lança","m":[["15289",8],["15287",8],["15308",16],["15359",1],["15461",15]]},
+"14853":{"n":"★Lança Demoníaca Sombria","i":104,"t":"peca","l":99,"s":"arma","k":"Lança","m":[["15290",8],["15283",8],["15308",16],["15360",1],["15461",15]]},
+"14855":{"n":"★Lança Longa do Rei","i":104,"t":"peca","l":99,"s":"arma","k":"Lança","m":[["15293",8],["15283",8],["15308",16],["15361",1],["15461",15]]},
+"14854":{"n":"★Lança do Deserto Branco","i":6,"t":"peca","l":99,"s":"arma","k":"Lança","m":[["15306",2],["15296",10],["15308",20],["15360",1],["15461",30]]},
+"14856":{"n":"★★Mil Nuvens Celestiais","i":114,"t":"peca","l":100,"s":"arma","k":"Lança","m":[["15310",1],["15365",1],["15362",1],["15363",1],["15364",1],["15461",58]]},
+"14861":{"n":"★Luvas do Tambor","i":181,"t":"peca","l":60,"s":"arma","k":"Punho","m":[["15228",5],["15229",10],["15461",1]]},
+"14862":{"n":"★Punho Celestial","i":123,"t":"peca","l":70,"s":"arma","k":"Punho","m":[["15232",5],["15238",10],["15368",1],["15461",2]]},
+"14863":{"n":"★Punho das Almas","i":116,"t":"peca","l":80,"s":"arma","k":"Punho","m":[["15247",8],["15242",8],["15256",16],["15369",1],["15461",9]]},
+"14865":{"n":"★Punho de Buddha","i":116,"t":"peca","l":80,"s":"arma","k":"Punho","m":[["15248",8],["15240",8],["15256",16],["15369",1],["15461",9]]},
+"14864":{"n":"★Fantasma Heróica Celestial","i":116,"t":"peca","l":80,"s":"arma","k":"Punho","m":[["15255",2],["15247",10],["15256",20],["15369",1],["15461",18]]},
+"14866":{"n":"★Punho do Leão Insano","i":84,"t":"peca","l":90,"s":"arma","k":"Punho","m":[["15272",8],["15259",8],["15279",16],["15370",1],["15461",12]]},
+"14867":{"n":"★Punho da Grande Besta","i":84,"t":"peca","l":90,"s":"arma","k":"Punho","m":[["15266",8],["15268",8],["15279",16],["15371",1],["15461",12]]},
+"14868":{"n":"★Buddha dos Três Mundos","i":52,"t":"peca","l":90,"s":"arma","k":"Punho","m":[["15278",2],["15264",10],["15279",20],["15371",1],["15461",24]]},
+"14870":{"n":"★Punho Espectral","i":211,"t":"peca","l":99,"s":"arma","k":"Punho","m":[["15295",8],["15282",8],["15308",16],["15372",1],["15461",15]]},
+"14871":{"n":"★Punho Sagrado","i":211,"t":"peca","l":99,"s":"arma","k":"Punho","m":[["15289",8],["15285",8],["15308",16],["15372",1],["15461",15]]},
+"14872":{"n":"★Punho do Carrasco","i":211,"t":"peca","l":99,"s":"arma","k":"Punho","m":[["15288",8],["15287",8],["15308",16],["15373",1],["15461",15]]},
+"14873":{"n":"★Punho Demoníaco da Sombra","i":211,"t":"peca","l":99,"s":"arma","k":"Punho","m":[["15295",8],["15283",8],["15308",16],["15373",1],["15461",15]]},
+"14869":{"n":"★Quatro Deuses das Trevas","i":84,"t":"peca","l":99,"s":"arma","k":"Punho","m":[["15305",2],["15293",10],["15308",20],["15372",1],["15461",30]]},
+"14874":{"n":"★★Punho de Dragão e Tigre","i":101,"t":"peca","l":100,"s":"arma","k":"Punho","m":[["15311",1],["15377",1],["15374",1],["15375",1],["15376",1],["15461",58]]},
+"14819":{"n":"★Machado Esqueleto","i":201,"t":"peca","l":60,"s":"arma","k":"Machados duplos","m":[["15228",5],["15229",10],["15461",1]]},
+"14820":{"n":"★Machados Duplos do Trovão","i":92,"t":"peca","l":70,"s":"arma","k":"Machados duplos","m":[["15233",5],["15238",10],["15337",1],["15461",2]]},
+"14821":{"n":"★Machado do Arauto","i":92,"t":"peca","l":70,"s":"arma","k":"Machados duplos","m":[["15236",5],["15238",10],["15337",1],["15461",2]]},
+"14822":{"n":"★Machados Duplos de Shenluo","i":95,"t":"peca","l":80,"s":"arma","k":"Machados duplos","m":[["15243",8],["15246",8],["15256",16],["15338",1],["15461",9]]},
+"14824":{"n":"★Machado Colossal","i":95,"t":"peca","l":80,"s":"arma","k":"Machados duplos","m":[["15247",8],["15241",8],["15256",16],["15339",1],["15461",9]]},
+"14825":{"n":"★Machado do Rei Leão","i":95,"t":"peca","l":80,"s":"arma","k":"Machados duplos","m":[["15249",8],["15240",8],["15256",16],["15339",1],["15461",9]]},
+"14823":{"n":"★Trovão da Morte Negra","i":95,"t":"peca","l":80,"s":"arma","k":"Machados duplos","m":[["15255",2],["15251",10],["15256",20],["15338",1],["15461",18]]},
+"14826":{"n":"★Machado do Farol","i":112,"t":"peca","l":90,"s":"arma","k":"Machados duplos","m":[["15270",8],["15260",8],["15279",16],["15340",1],["15461",12]]},
+"14827":{"n":"★Machado do Poder Fantasma","i":112,"t":"peca","l":90,"s":"arma","k":"Machados duplos","m":[["15272",8],["15260",8],["15279",16],["15340",1],["15461",12]]},
+"14828":{"n":"★Machado do Demônio","i":112,"t":"peca","l":90,"s":"arma","k":"Machados duplos","m":[["15271",8],["15259",8],["15279",16],["15341",1],["15461",12]]},
+"14829":{"n":"★Grande Machado Estelar","i":112,"t":"peca","l":90,"s":"arma","k":"Machados duplos","m":[["15265",8],["15264",8],["15279",16],["15341",1],["15461",12]]},
+"14837":{"n":"★Martelo do Caos","i":65,"t":"peca","l":90,"s":"arma","k":"Martelo","m":[["15272",8],["15258",8],["15279",16],["15461",12]]},
+"14830":{"n":"★Coração de Aço do Rei Leão","i":221,"t":"peca","l":90,"s":"arma","k":"Machados duplos","m":[["15278",2],["15270",10],["15279",20],["15342",1],["15461",24]]},
+"14832":{"n":"★Machado Bestial Ancestral","i":151,"t":"peca","l":99,"s":"arma","k":"Machados duplos","m":[["15289",8],["15286",8],["15308",16],["15343",1],["15461",15]]},
+"14833":{"n":"★Machado Duplo do Rei","i":151,"t":"peca","l":99,"s":"arma","k":"Machados duplos","m":[["15296",8],["15281",8],["15308",16],["15344",1],["15461",15]]},
+"14834":{"n":"★Machado Escarlate","i":151,"t":"peca","l":99,"s":"arma","k":"Machados duplos","m":[["15291",8],["15285",8],["15308",16],["15345",1],["15461",15]]},
+"14835":{"n":"★Machado do Poder Sombrio","i":151,"t":"peca","l":99,"s":"arma","k":"Machados duplos","m":[["15288",8],["15286",8],["15308",16],["15346",1],["15461",15]]},
+"14838":{"n":"★Impacto da Força das Trevas","i":9,"t":"peca","l":99,"s":"arma","k":"Martelo","m":[["15304",2],["15293",10],["15308",20],["15351",1],["15461",30]]},
+"14831":{"n":"★Roda da Chama Infinita","i":2,"t":"peca","l":99,"s":"arma","k":"Machados duplos","m":[["15306",2],["15298",10],["15308",20],["15343",1],["15461",30]]},
+"15031":{"n":"★★Purgatório de Shura","i":34,"t":"peca","l":100,"s":"arma","k":"Machado longo","m":[["15309",1],["15350",1],["15347",1],["15348",1],["15349",1],["15461",58]]},
+"14900":{"n":"★Espada de Madeira Ancestral","i":134,"t":"peca","l":60,"s":"arma","k":"Espada mágica","m":[["15227",5],["15229",10],["15461",1]]},
+"14901":{"n":"★Espada das Lamentações","i":128,"t":"peca","l":70,"s":"arma","k":"Espada mágica","m":[["15233",5],["15238",10],["15395",1],["15461",2]]},
+"14902":{"n":"★Espada Shura","i":128,"t":"peca","l":70,"s":"arma","k":"Espada mágica","m":[["15235",5],["15238",10],["15395",1],["15461",2]]},
+"14915":{"n":"★Cajado Imóvel","i":57,"t":"peca","l":70,"s":"arma","k":"Varinha","m":[["15232",5],["15238",10],["15461",2]]},
+"14903":{"n":"★Espada Eterna","i":17,"t":"peca","l":80,"s":"arma","k":"Espada mágica","m":[["15247",8],["15241",8],["15256",16],["15396",1],["15461",9]]},
+"14904":{"n":"★Espada da Magia Noturna","i":17,"t":"peca","l":80,"s":"arma","k":"Espada mágica","m":[["15243",8],["15245",8],["15256",16],["15397",1],["15461",9]]},
+"14917":{"n":"★Roda das Almas","i":43,"t":"peca","l":80,"s":"arma","k":"Roda","m":[["15249",8],["15240",8],["15256",16],["15461",9]]},
+"14916":{"n":"★Cajado Flamejante Imóvel","i":131,"t":"peca","l":80,"s":"arma","k":"Varinha","m":[["15253",2],["15248",10],["15256",20],["15406",1],["15461",18]]},
+"14905":{"n":"★Espada Imperador das Ilusões","i":29,"t":"peca","l":80,"s":"arma","k":"Espada mágica","m":[["15253",2],["15251",10],["15256",20],["15397",1],["15461",18]]},
+"14906":{"n":"★Espada Aniquiladora","i":18,"t":"peca","l":90,"s":"arma","k":"Espada mágica","m":[["15272",8],["15261",8],["15279",16],["15398",1],["15461",12]]},
+"14908":{"n":"★Ilusão","i":18,"t":"peca","l":90,"s":"arma","k":"Espada mágica","m":[["15270",8],["15262",8],["15279",16],["15399",1],["15461",12]]},
+"14918":{"n":"★Roda do Destino","i":62,"t":"peca","l":90,"s":"arma","k":"Roda","m":[["15269",8],["15259",8],["15279",16],["15407",1],["15461",12]]},
+"14921":{"n":"★Cajado Solar Flamejante","i":186,"t":"peca","l":90,"s":"arma","k":"Cajado","m":[["15278",2],["15266",10],["15279",20],["15461",24]]},
+"14907":{"n":"★Aniquilação Caótica","i":66,"t":"peca","l":90,"s":"arma","k":"Espada mágica","m":[["15274",2],["15272",10],["15279",20],["15398",1],["15461",24]]},
+"14919":{"n":"★Roda da Alma Flamejante","i":78,"t":"peca","l":90,"s":"arma","k":"Roda","m":[["15278",2],["15267",10],["15279",20],["15407",1],["15461",24]]},
+"14909":{"n":"★Esperança Perdida","i":67,"t":"peca","l":99,"s":"arma","k":"Espada mágica","m":[["15291",8],["15287",8],["15308",16],["15400",1],["15461",15]]},
+"14910":{"n":"★Miragem","i":67,"t":"peca","l":99,"s":"arma","k":"Espada mágica","m":[["15292",8],["15282",8],["15308",16],["15400",1],["15461",15]]},
+"14911":{"n":"★Asa de Fogo do Garuda","i":67,"t":"peca","l":99,"s":"arma","k":"Espada mágica","m":[["15288",8],["15289",8],["15308",16],["15400",1],["15461",15]]},
+"14912":{"n":"★Espada da Lamentação Demoníaca","i":67,"t":"peca","l":99,"s":"arma","k":"Espada mágica","m":[["15293",8],["15284",8],["15308",16],["15401",1],["15461",15]]},
+"14922":{"n":"★Cajado da Proteção Divina","i":8,"t":"peca","l":99,"s":"arma","k":"Cajado","m":[["15306",2],["15297",10],["15308",20],["15461",30]]},
+"14913":{"n":"★Aniquilador das Almas","i":7,"t":"peca","l":99,"s":"arma","k":"Espada mágica","m":[["15305",2],["15298",10],["15308",20],["15401",1],["15461",30]]},
+"14920":{"n":"★Roda do Rei Entrópico","i":3,"t":"peca","l":99,"s":"arma","k":"Roda","m":[["15304",2],["15293",10],["15308",20],["15408",1],["15461",30]]},
+"14914":{"n":"★★Ilusões do Sen Luo","i":82,"t":"peca","l":100,"s":"arma","k":"Espada mágica","m":[["15310",1],["15405",1],["15402",1],["15403",1],["15404",1],["15461",58]]},
+"14875":{"n":"★Besta do Vento","i":184,"t":"peca","l":60,"s":"arma","k":"Besta","m":[["15228",5],["15229",10],["15461",1]]},
+"14876":{"n":"★Besta do Trovão","i":35,"t":"peca","l":70,"s":"arma","k":"Besta","m":[["15236",5],["15238",10],["15378",1],["15461",2]]},
+"14877":{"n":"★Besta da Tempestade","i":35,"t":"peca","l":70,"s":"arma","k":"Besta","m":[["15233",5],["15238",10],["15378",1],["15461",2]]},
+"14878":{"n":"★Besta da Alma","i":35,"t":"peca","l":70,"s":"arma","k":"Besta","m":[["15232",5],["15238",10],["15378",1],["15461",2]]},
+"14893":{"n":"★Arco Unicórnio","i":45,"t":"peca","l":70,"s":"arma","k":"Arco","m":[["15230",5],["15238",10],["15461",2]]},
+"14879":{"n":"★Besta do Relâmpago","i":89,"t":"peca","l":80,"s":"arma","k":"Besta","m":[["15243",8],["15247",8],["15256",16],["15379",1],["15461",9]]},
+"14881":{"n":"★Besta das Almas Acalmadas","i":89,"t":"peca","l":80,"s":"arma","k":"Besta","m":[["15247",8],["15241",8],["15256",16],["15381",1],["15461",9]]},
+"14882":{"n":"★Besta Aprisionante","i":89,"t":"peca","l":80,"s":"arma","k":"Besta","m":[["15249",8],["15239",8],["15256",16],["15381",1],["15461",9]]},
+"14898":{"n":"★Funda do Fogo Intenso","i":120,"t":"peca","l":80,"s":"arma","k":"Funda","m":[["15248",8],["15240",8],["15256",16],["15461",9]]},
+"14894":{"n":"★Chifre Destruidora da Alma","i":149,"t":"peca","l":80,"s":"arma","k":"Arco","m":[["15253",2],["15249",10],["15256",20],["15392",1],["15461",18]]},
+"14880":{"n":"★Vento Penetrante","i":28,"t":"peca","l":80,"s":"arma","k":"Besta","m":[["15253",2],["15249",10],["15256",20],["15380",1],["15461",18]]},
+"14883":{"n":"★Besta do Sol Flamejante","i":72,"t":"peca","l":90,"s":"arma","k":"Besta","m":[["15271",8],["15261",8],["15279",16],["15382",1],["15461",12]]},
+"14884":{"n":"★Besta Destruidora de Sonhos","i":72,"t":"peca","l":90,"s":"arma","k":"Besta","m":[["15269",8],["15260",8],["15279",16],["15382",1],["15461",12]]},
+"14885":{"n":"★Besta do Ódio","i":72,"t":"peca","l":90,"s":"arma","k":"Besta","m":[["15265",8],["15263",8],["15279",16],["15383",1],["15461",12]]},
+"14895":{"n":"★Arco Dragão","i":117,"t":"peca","l":90,"s":"arma","k":"Arco","m":[["15266",8],["15264",8],["15279",16],["15461",12]]},
+"14899":{"n":"★Funda do Brilho Explosivo","i":121,"t":"peca","l":90,"s":"arma","k":"Funda","m":[["15274",2],["15270",10],["15279",20],["15394",1],["15461",24]]},
+"14886":{"n":"★Corrente Celestial","i":167,"t":"peca","l":90,"s":"arma","k":"Besta","m":[["15278",2],["15269",10],["15279",20],["15384",1],["15461",24]]},
+"14888":{"n":"★Flash","i":172,"t":"peca","l":99,"s":"arma","k":"Besta","m":[["15294",8],["15282",8],["15308",16],["15385",1],["15461",15]]},
+"14889":{"n":"★Estrela Cadente","i":172,"t":"peca","l":99,"s":"arma","k":"Besta","m":[["15291",8],["15286",8],["15308",16],["15386",1],["15461",15]]},
+"14890":{"n":"★Alma Aprisionada","i":172,"t":"peca","l":99,"s":"arma","k":"Besta","m":[["15289",8],["15287",8],["15308",16],["15387",1],["15461",15]]},
+"14891":{"n":"★Alma Estilhaçada","i":172,"t":"peca","l":99,"s":"arma","k":"Besta","m":[["15295",8],["15285",8],["15308",16],["15387",1],["15461",15]]},
+"14897":{"n":"★Arco do Dragão Reencarnado","i":4,"t":"peca","l":99,"s":"arma","k":"Arco","m":[["15306",2],["15298",10],["15308",20],["15393",1],["15461",30]]},
+"14896":{"n":"★Arco do Dragão Sem Nome","i":205,"t":"peca","l":99,"s":"arma","k":"Arco","m":[["15305",2],["15297",10],["15308",20],["15461",30]]},
+"14887":{"n":"★Supernova","i":5,"t":"peca","l":99,"s":"arma","k":"Besta","m":[["15304",2],["15296",10],["15308",20],["15385",1],["15461",30]]},
+"14892":{"n":"★★Trovão Celestial","i":10,"t":"peca","l":100,"s":"arma","k":"Besta","m":[["15311",1],["15391",1],["15388",1],["15389",1],["15390",1],["15461",58]]},
+"14923":{"n":"★Armadura Pesada da Força","i":144,"t":"peca","l":70,"s":"corpo","k":"Pesada","m":[["15235",5],["15238",10],["15461",2]]},
+"14925":{"n":"★Armadura Pesada do Tigre","i":30,"t":"peca","l":80,"s":"corpo","k":"Pesada","m":[["15251",5],["15242",5],["15256",10],["15409",1],["15461",9]]},
+"14926":{"n":"★Armadura Pesada Poshan","i":68,"t":"peca","l":90,"s":"corpo","k":"Pesada","m":[["15268",5],["15265",5],["15279",10],["15461",12]]},
+"14924":{"n":"★Armadura do Feng Wuhen","i":174,"t":"peca","l":80,"s":"corpo","k":"Pesada","m":[["15254",2],["15251",8],["15256",16],["15461",18]]},
+"14927":{"n":"★Armadura Pesada do Rei Insano","i":191,"t":"peca","l":90,"s":"corpo","k":"Pesada","m":[["15277",2],["15270",8],["15279",16],["15410",1],["15461",24]]},
+"14928":{"n":"★Armadura Pesada do Rei Leão","i":135,"t":"peca","l":99,"s":"corpo","k":"Pesada","m":[["15307",2],["15294",8],["15308",16],["15411",1],["15461",30]]},
+"14947":{"n":"★Manto da Nevasca","i":108,"t":"peca","l":70,"s":"corpo","k":"Mágica","m":[["15235",5],["15238",10],["15461",2]]},
+"14949":{"n":"★Manto do Espírito do Nada","i":157,"t":"peca","l":80,"s":"corpo","k":"Mágica","m":[["15251",5],["15242",5],["15256",10],["15421",1],["15461",9]]},
+"14950":{"n":"★Manto Wu Kong","i":41,"t":"peca","l":90,"s":"corpo","k":"Mágica","m":[["15268",5],["15265",5],["15279",10],["15461",12]]},
+"14948":{"n":"★Manto do Devorador","i":14,"t":"peca","l":80,"s":"corpo","k":"Mágica","m":[["15254",2],["15251",8],["15256",16],["15461",18]]},
+"14951":{"n":"★Manto do Profeta","i":60,"t":"peca","l":90,"s":"corpo","k":"Mágica","m":[["15277",2],["15270",8],["15279",16],["15422",1],["15461",24]]},
+"14952":{"n":"★Manto do Sábio","i":21,"t":"peca","l":99,"s":"corpo","k":"Mágica","m":[["15307",2],["15294",8],["15308",16],["15423",1],["15461",30]]},
+"14971":{"n":"★Armadura Leve do Vento","i":25,"t":"peca","l":70,"s":"corpo","k":"Leve","m":[["15235",5],["15238",10],["15461",2]]},
+"14973":{"n":"★Armadura Leve Lunar","i":54,"t":"peca","l":80,"s":"corpo","k":"Leve","m":[["15251",5],["15242",5],["15256",10],["15433",1],["15461",9]]},
+"14974":{"n":"★Armadura Leve Tian Xing","i":207,"t":"peca","l":90,"s":"corpo","k":"Leve","m":[["15268",5],["15265",5],["15279",10],["15461",12]]},
+"14972":{"n":"★Armadura Leve do Devorador","i":214,"t":"peca","l":80,"s":"corpo","k":"Leve","m":[["15254",2],["15251",8],["15256",16],["15461",18]]},
+"14975":{"n":"★Armadura do General Voador","i":223,"t":"peca","l":90,"s":"corpo","k":"Leve","m":[["15277",2],["15270",8],["15279",16],["15434",1],["15461",24]]},
+"14976":{"n":"★Armadura do Asura","i":49,"t":"peca","l":99,"s":"corpo","k":"Leve","m":[["15307",2],["15294",8],["15308",16],["15435",1],["15461",30]]},
+"14929":{"n":"★Perneira Pesada da Força","i":145,"t":"peca","l":70,"s":"perna","k":"Pesada","m":[["15236",5],["15238",10],["15461",2]]},
+"14931":{"n":"★Perneira Pesada do Tigre","i":31,"t":"peca","l":80,"s":"perna","k":"Pesada","m":[["15250",5],["15246",5],["15256",10],["15412",1],["15461",9]]},
+"14932":{"n":"★Perneira Pesada Poshan","i":69,"t":"peca","l":90,"s":"perna","k":"Pesada","m":[["15267",5],["15263",5],["15279",10],["15461",12]]},
+"14930":{"n":"★Perneira do Feng Wuhen","i":175,"t":"peca","l":80,"s":"perna","k":"Pesada","m":[["15254",2],["15249",8],["15256",16],["15461",18]]},
+"14933":{"n":"★Perneira do Rei Insano","i":192,"t":"peca","l":90,"s":"perna","k":"Pesada","m":[["15277",2],["15269",8],["15279",16],["15413",1],["15461",24]]},
+"14934":{"n":"★Perneira do Rei Leão","i":136,"t":"peca","l":99,"s":"perna","k":"Pesada","m":[["15300",2],["15290",8],["15308",16],["15414",1],["15461",30]]},
+"14953":{"n":"★Calça da Nevasca","i":109,"t":"peca","l":70,"s":"perna","k":"Mágica","m":[["15236",5],["15238",10],["15461",2]]},
+"14955":{"n":"★Calça do Espírito do Nada","i":158,"t":"peca","l":80,"s":"perna","k":"Mágica","m":[["15250",5],["15246",5],["15256",10],["15424",1],["15461",9]]},
+"14956":{"n":"★Calça Wu Kong","i":42,"t":"peca","l":90,"s":"perna","k":"Mágica","m":[["15267",5],["15263",5],["15279",10],["15461",12]]},
+"14954":{"n":"★Calça do Wuhen","i":15,"t":"peca","l":80,"s":"perna","k":"Mágica","m":[["15254",2],["15249",8],["15256",16],["15461",18]]},
+"14957":{"n":"★Calça do Profeta","i":61,"t":"peca","l":90,"s":"perna","k":"Mágica","m":[["15277",2],["15269",8],["15279",16],["15425",1],["15461",24]]},
+"14958":{"n":"★Calça do Sábio","i":22,"t":"peca","l":99,"s":"perna","k":"Mágica","m":[["15300",2],["15290",8],["15308",16],["15426",1],["15461",30]]},
+"14977":{"n":"★Canaleira do Vento","i":24,"t":"peca","l":70,"s":"perna","k":"Leve","m":[["15236",5],["15238",10],["15461",2]]},
+"14979":{"n":"★Caneleira Lunar","i":53,"t":"peca","l":80,"s":"perna","k":"Leve","m":[["15250",5],["15246",5],["15256",10],["15436",1],["15461",9]]},
+"14980":{"n":"★Caneleira Tian Xing","i":206,"t":"peca","l":90,"s":"perna","k":"Leve","m":[["15267",5],["15263",5],["15279",10],["15461",12]]},
+"14978":{"n":"★Canaleira do Wuhen","i":213,"t":"peca","l":80,"s":"perna","k":"Leve","m":[["15254",2],["15249",8],["15256",16],["15461",18]]},
+"14981":{"n":"★Caneleira do General Voador","i":222,"t":"peca","l":90,"s":"perna","k":"Leve","m":[["15277",2],["15269",8],["15279",16],["15437",1],["15461",24]]},
+"14982":{"n":"★Caneleira do Asura","i":48,"t":"peca","l":99,"s":"perna","k":"Leve","m":[["15300",2],["15290",8],["15308",16],["15438",1],["15461",30]]},
+"14935":{"n":"★Bota Pesada da Força","i":147,"t":"peca","l":70,"s":"bota","k":"Pesada","m":[["15234",5],["15238",10],["15461",2]]},
+"14937":{"n":"★Bota Pesada do Tigre","i":33,"t":"peca","l":80,"s":"bota","k":"Pesada","m":[["15245",5],["15244",5],["15256",10],["15415",1],["15461",9]]},
+"14938":{"n":"★Bota Pesada Poshan","i":71,"t":"peca","l":90,"s":"bota","k":"Pesada","m":[["15262",5],["15260",5],["15279",10],["15461",12]]},
+"14936":{"n":"★Bota Pesada de Gorila","i":177,"t":"peca","l":80,"s":"bota","k":"Pesada","m":[["15252",2],["15250",8],["15256",16],["15461",18]]},
+"14939":{"n":"★Bota do Rei Insano","i":194,"t":"peca","l":90,"s":"bota","k":"Pesada","m":[["15273",2],["15268",8],["15279",16],["15416",1],["15461",24]]},
+"14940":{"n":"★Bota do Rei Leão","i":138,"t":"peca","l":99,"s":"bota","k":"Pesada","m":[["15301",2],["15284",8],["15308",16],["15417",1],["15461",30]]},
+"14959":{"n":"★Sandália da Nevasca","i":106,"t":"peca","l":70,"s":"bota","k":"Mágica","m":[["15234",5],["15238",10],["15461",2]]},
+"14961":{"n":"★Sandália do Espírito do Nada","i":155,"t":"peca","l":80,"s":"bota","k":"Mágica","m":[["15245",5],["15244",5],["15256",10],["15427",1],["15461",9]]},
+"14962":{"n":"★Sandália Wu Kong","i":39,"t":"peca","l":90,"s":"bota","k":"Mágica","m":[["15262",5],["15260",5],["15279",10],["15461",12]]},
+"14960":{"n":"★Sandália da Serpente Ancestral","i":12,"t":"peca","l":80,"s":"bota","k":"Mágica","m":[["15252",2],["15250",8],["15256",16],["15461",18]]},
+"14963":{"n":"★Sandália do Profeta","i":58,"t":"peca","l":90,"s":"bota","k":"Mágica","m":[["15273",2],["15268",8],["15279",16],["15428",1],["15461",24]]},
+"14964":{"n":"★Sandália do Sábio","i":19,"t":"peca","l":99,"s":"bota","k":"Mágica","m":[["15301",2],["15284",8],["15308",16],["15429",1],["15461",30]]},
+"14983":{"n":"★Bota Leve do Vento","i":27,"t":"peca","l":70,"s":"bota","k":"Leve","m":[["15234",5],["15238",10],["15461",2]]},
+"14985":{"n":"★Bota Leve Lunar","i":56,"t":"peca","l":80,"s":"bota","k":"Leve","m":[["15245",5],["15244",5],["15256",10],["15439",1],["15461",9]]},
+"14986":{"n":"★Bota Leve Tian Xing","i":209,"t":"peca","l":90,"s":"bota","k":"Leve","m":[["15262",5],["15260",5],["15279",10],["15461",12]]},
+"14984":{"n":"★Bota Leve de Gorila","i":216,"t":"peca","l":80,"s":"bota","k":"Leve","m":[["15252",2],["15250",8],["15256",16],["15461",18]]},
+"14987":{"n":"★Bota do General Voador","i":225,"t":"peca","l":90,"s":"bota","k":"Leve","m":[["15273",2],["15268",8],["15279",16],["15440",1],["15461",24]]},
+"14988":{"n":"★Bota do Asura","i":51,"t":"peca","l":99,"s":"bota","k":"Leve","m":[["15301",2],["15284",8],["15308",16],["15441",1],["15461",30]]},
+"14941":{"n":"★Bracelete Pesado da Força","i":146,"t":"peca","l":70,"s":"bracelete","k":"Pesada","m":[["15231",5],["15238",10],["15461",2]]},
+"14943":{"n":"★Bracelete Pesado do Tigre","i":32,"t":"peca","l":80,"s":"bracelete","k":"Pesada","m":[["15246",5],["15241",5],["15256",10],["15418",1],["15461",9]]},
+"14944":{"n":"★Bracelete Pesado Poshan","i":70,"t":"peca","l":90,"s":"bracelete","k":"Pesada","m":[["15259",5],["15258",5],["15279",10],["15461",12]]},
+"14942":{"n":"★Bracelete da Armadura Dourada","i":176,"t":"peca","l":80,"s":"bracelete","k":"Pesada","m":[["15252",2],["15245",8],["15256",16],["15461",18]]},
+"14945":{"n":"★Bracelete do Rei Insano","i":193,"t":"peca","l":90,"s":"bracelete","k":"Pesada","m":[["15273",2],["15267",8],["15279",16],["15419",1],["15461",24]]},
+"14946":{"n":"★Bracelete do Rei Leão","i":137,"t":"peca","l":99,"s":"bracelete","k":"Pesada","m":[["15299",2],["15280",8],["15308",16],["15420",1],["15461",30]]},
+"14965":{"n":"★Bracelete da Nevasca","i":107,"t":"peca","l":70,"s":"bracelete","k":"Mágica","m":[["15231",5],["15238",10],["15461",2]]},
+"14967":{"n":"★Bracelete do Espírito do Nada","i":156,"t":"peca","l":80,"s":"bracelete","k":"Mágica","m":[["15246",5],["15241",5],["15256",10],["15430",1],["15461",9]]},
+"14968":{"n":"★Bracelete Wu Kong","i":40,"t":"peca","l":90,"s":"bracelete","k":"Mágica","m":[["15259",5],["15258",5],["15279",10],["15461",12]]},
+"14966":{"n":"★Bracelete Mística da Armadura","i":13,"t":"peca","l":80,"s":"bracelete","k":"Mágica","m":[["15252",2],["15245",8],["15256",16],["15461",18]]},
+"14969":{"n":"★Bracelete do Profeta","i":59,"t":"peca","l":90,"s":"bracelete","k":"Mágica","m":[["15273",2],["15267",8],["15279",16],["15431",1],["15461",24]]},
+"14970":{"n":"★Bracelete do Sábio","i":20,"t":"peca","l":99,"s":"bracelete","k":"Mágica","m":[["15299",2],["15280",8],["15308",16],["15432",1],["15461",30]]},
+"14989":{"n":"★Pulseira do Vento","i":26,"t":"peca","l":70,"s":"bracelete","k":"Leve","m":[["15231",5],["15238",10],["15461",2]]},
+"14991":{"n":"★Pulseira Lunar","i":55,"t":"peca","l":80,"s":"bracelete","k":"Leve","m":[["15246",5],["15241",5],["15256",10],["15442",1],["15461",9]]},
+"14992":{"n":"★Pulseira Tian Xing","i":208,"t":"peca","l":90,"s":"bracelete","k":"Leve","m":[["15259",5],["15258",5],["15279",10],["15461",12]]},
+"14990":{"n":"★Pulseira da Serpente Ancestral","i":215,"t":"peca","l":80,"s":"bracelete","k":"Leve","m":[["15252",2],["15245",8],["15256",16],["15461",18]]},
+"14993":{"n":"★Pulseira do General Voador","i":224,"t":"peca","l":90,"s":"bracelete","k":"Leve","m":[["15273",2],["15267",8],["15279",16],["15443",1],["15461",24]]},
+"14994":{"n":"★Pulseira do Asura","i":50,"t":"peca","l":99,"s":"bracelete","k":"Leve","m":[["15299",2],["15280",8],["15308",16],["15444",1],["15461",30]]},
+"14995":{"n":"★Elmo Pesado de Qin Tian","i":87,"t":"peca","l":80,"s":"elmo","k":"Pesado","m":[["15240",5],["15239",5],["15256",10],["15461",9]]},
+"14997":{"n":"★Chapéu do Deus Tambor","i":96,"t":"peca","l":80,"s":"elmo","k":"Mágico","m":[["15240",5],["15239",5],["15256",10],["15461",9]]},
+"14996":{"n":"★Elmo da Grande Besta Ancestral","i":169,"t":"peca","l":90,"s":"elmo","k":"Pesado","m":[["15276",2],["15266",8],["15279",16],["15445",1],["15461",24]]},
+"14998":{"n":"★Coroa da Força Fantasma","i":64,"t":"peca","l":90,"s":"elmo","k":"Mágico","m":[["15276",2],["15266",8],["15279",16],["15446",1],["15461",24]]},
+"14999":{"n":"★Manta do Rei Fantasma","i":173,"t":"peca","l":90,"s":"capa","k":"","m":[["15276",2],["15266",8],["15279",16],["15461",24]]},
+"15001":{"n":"★Colar da Terra","i":80,"t":"peca","l":80,"s":"colar","k":"","m":[["15244",5],["15239",5],["15256",10],["15461",9]]},
+"15003":{"n":"★Colar da Luz do Sol","i":47,"t":"peca","l":90,"s":"colar","k":"","m":[["15264",5],["15262",5],["15279",10],["15447",1],["15461",12]]},
+"15000":{"n":"★Colar do Shenluo","i":152,"t":"peca","l":70,"s":"colar","k":"","m":[["15237",2],["15230",8],["15238",16],["15461",7]]},
+"15002":{"n":"★Colar da Força Gigante","i":81,"t":"peca","l":90,"s":"colar","k":"","m":[["15275",2],["15264",8],["15279",16],["15461",24]]},
+"15004":{"n":"★Colar do Rei Leão","i":133,"t":"peca","l":99,"s":"colar","k":"","m":[["15303",2],["15292",8],["15308",16],["15448",1],["15461",30]]},
+"15005":{"n":"★Colar do Espírito dos Ventos","i":36,"t":"peca","l":80,"s":"colar","k":"","m":[["15244",5],["15239",5],["15256",10],["15461",9]]},
+"15007":{"n":"★Colar do Espírito Lunar","i":143,"t":"peca","l":90,"s":"colar","k":"","m":[["15264",5],["15262",5],["15279",10],["15449",1],["15461",12]]},
+"15006":{"n":"★Colar das Mentiras","i":148,"t":"peca","l":90,"s":"colar","k":"","m":[["15275",2],["15264",8],["15279",16],["15461",24]]},
+"15008":{"n":"★Colar do Sábio","i":142,"t":"peca","l":99,"s":"colar","k":"","m":[["15303",2],["15292",8],["15308",16],["15450",1],["15461",30]]},
+"15009":{"n":"★Colar das Marés","i":164,"t":"peca","l":80,"s":"colar","k":"","m":[["15244",5],["15239",5],["15256",10],["15461",9]]},
+"15011":{"n":"★Colar Estelar","i":165,"t":"peca","l":90,"s":"colar","k":"","m":[["15264",5],["15262",5],["15279",10],["15451",1],["15461",12]]},
+"15010":{"n":"★Colar das Caudas","i":163,"t":"peca","l":90,"s":"colar","k":"","m":[["15275",2],["15264",8],["15279",16],["15461",24]]},
+"15012":{"n":"★Colar do Asura","i":166,"t":"peca","l":99,"s":"colar","k":"","m":[["15303",2],["15292",8],["15308",16],["15452",1],["15461",30]]},
+"15013":{"n":"★Ornamento da Terra","i":150,"t":"peca","l":80,"s":"ornamento","k":"","m":[["15242",5],["15239",5],["15256",10],["15461",9]]},
+"15015":{"n":"★Ornamento da Luz do Sol","i":16,"t":"peca","l":90,"s":"ornamento","k":"","m":[["15263",5],["15261",5],["15279",10],["15453",1],["15461",12]]},
+"15014":{"n":"★Ornamento do Templo Sagrado","i":111,"t":"peca","l":90,"s":"ornamento","k":"","m":[["15275",2],["15263",8],["15279",16],["15461",24]]},
+"15016":{"n":"★Ornamento do Rei Leão","i":119,"t":"peca","l":99,"s":"ornamento","k":"","m":[["15302",2],["15295",8],["15308",16],["15454",1],["15461",30]]},
+"15018":{"n":"★Ornamento do Espírito","i":217,"t":"peca","l":80,"s":"ornamento","k":"","m":[["15242",5],["15239",5],["15256",10],["15461",9]]},
+"15020":{"n":"★Ornamento do Espírito Lunar","i":113,"t":"peca","l":90,"s":"ornamento","k":"","m":[["15263",5],["15261",5],["15279",10],["15455",1],["15461",12]]},
+"15017":{"n":"★Ornamento do Shenluo","i":83,"t":"peca","l":70,"s":"ornamento","k":"","m":[["15237",2],["15230",8],["15238",16],["15461",7]]},
+"15019":{"n":"★Ornamento do Espírito Santo","i":171,"t":"peca","l":90,"s":"ornamento","k":"","m":[["15275",2],["15263",8],["15279",16],["15461",24]]},
+"15021":{"n":"★Ornamento do Sábio","i":130,"t":"peca","l":99,"s":"ornamento","k":"","m":[["15302",2],["15295",8],["15308",16],["15456",1],["15461",30]]},
+"15022":{"n":"★Ornamento das Marés","i":188,"t":"peca","l":80,"s":"ornamento","k":"","m":[["15242",5],["15239",5],["15256",10],["15461",9]]},
+"15024":{"n":"★Ornamento Estelar","i":187,"t":"peca","l":90,"s":"ornamento","k":"","m":[["15263",5],["15261",5],["15279",10],["15457",1],["15461",12]]},
+"15023":{"n":"★Ornamento da Mãe Sagrada","i":189,"t":"peca","l":90,"s":"ornamento","k":"","m":[["15275",2],["15263",8],["15279",16],["15461",24]]},
+"15025":{"n":"★Ornamento do Asura","i":98,"t":"peca","l":99,"s":"ornamento","k":"","m":[["15302",2],["15295",8],["15308",16],["15458",1],["15461",30]]},
+"15027":{"n":"★Anel do Deus Tambor","i":139,"t":"peca","l":80,"s":"anel","k":"","m":[["15244",5],["15240",5],["15256",10],["15461",9]]},
+"15026":{"n":"★Anel do Shenluo","i":103,"t":"peca","l":70,"s":"anel","k":"","m":[["15237",2],["15231",8],["15238",16],["15461",7]]},
+"15028":{"n":"★Anel da Grande Besta","i":94,"t":"peca","l":90,"s":"anel","k":"","m":[["15276",2],["15265",8],["15279",16],["15459",1],["15461",24]]},
+"15029":{"n":"★Anel da Sepente Ancestral","i":124,"t":"peca","l":80,"s":"anel","k":"","m":[["15244",5],["15240",5],["15256",10],["15461",9]]},
+"15030":{"n":"★Anel da Estrela Brilhante","i":220,"t":"peca","l":90,"s":"anel","k":"","m":[["15276",2],["15265",8],["15279",16],["15460",1],["15461",24]]},
+"15360":{"n":"Alma: Lança do Deserto","i":115,"t":"alma","f":"14848"},
+"15361":{"n":"Alma: Lança Esmaga-Meteoros","i":115,"t":"alma","f":"14850"},
+"15362":{"n":"Alma: Lança Longa Fantasma","i":115,"t":"alma","f":"14851"},
+"15363":{"n":"Alma: Lança da Grande Besta","i":115,"t":"alma","f":"14852"},
+"15364":{"n":"Alma: Lança Demoníaca Sombria","i":115,"t":"alma","f":"14853"},
+"15365":{"n":"Alma: Lança Longa do Rei","i":115,"t":"alma","f":"14855"},
+"15366":{"n":"Alma: Lâmina de Fogo","i":115,"t":"alma","f":"14857"},
+"15367":{"n":"Alma: Lâmina Espectral","i":115,"t":"alma","f":"14858"},
+"15368":{"n":"Alma: Luvas do Tambor","i":115,"t":"alma","f":"14861"},
+"15369":{"n":"Alma: Punho Celestial","i":115,"t":"alma","f":"14862"},
+"15370":{"n":"Alma: Punho das Almas","i":115,"t":"alma","f":"14863"},
+"15371":{"n":"Alma: Punho de Buddha","i":115,"t":"alma","f":"14865"},
+"15372":{"n":"Alma: Punho do Leão Insano","i":115,"t":"alma","f":"14866"},
+"15373":{"n":"Alma: Punho da Grande Besta","i":115,"t":"alma","f":"14867"},
+"15374":{"n":"Alma: Punho Espectral","i":115,"t":"alma","f":"14870"},
+"15375":{"n":"Alma: Punho Sagrado","i":115,"t":"alma","f":"14871"},
+"15376":{"n":"Alma: Punho do Carrasco","i":115,"t":"alma","f":"14872"},
+"15377":{"n":"Alma: Punho Demoníaco da Sombra","i":115,"t":"alma","f":"14873"},
+"15378":{"n":"Alma: Besta do Vento","i":115,"t":"alma","f":"14875"},
+"15379":{"n":"Alma: Besta do Trovão","i":115,"t":"alma","f":"14876"},
+"15380":{"n":"Alma: Besta da Tempestade","i":115,"t":"alma","f":"14877"},
+"15381":{"n":"Alma: Besta da Alma","i":115,"t":"alma","f":"14878"},
+"15382":{"n":"Alma: Besta do Relâmpago","i":115,"t":"alma","f":"14879"},
+"15383":{"n":"Alma: Besta das Almas Acalmadas","i":115,"t":"alma","f":"14881"},
+"15384":{"n":"Alma: Besta Aprisionante","i":115,"t":"alma","f":"14882"},
+"15385":{"n":"Alma: Besta do Sol Flamejante","i":115,"t":"alma","f":"14883"},
+"15386":{"n":"Alma: Besta Destr. de Sonhos","i":115,"t":"alma","f":"14884"},
+"15387":{"n":"Alma: Besta do Ódio","i":115,"t":"alma","f":"14885"},
+"15388":{"n":"Alma: Flash","i":115,"t":"alma","f":"14888"},
+"15389":{"n":"Alma: Estrela Cadente","i":115,"t":"alma","f":"14889"},
+"15390":{"n":"Alma: Alma Aprisionada","i":115,"t":"alma","f":"14890"},
+"15391":{"n":"Alma: Alma Estilhaçada","i":115,"t":"alma","f":"14891"},
+"15392":{"n":"Alma: Arco Unicórnio","i":115,"t":"alma","f":"14893"},
+"15393":{"n":"Alma: Arco Dragão","i":115,"t":"alma","f":"14895"},
+"15394":{"n":"Alma: Funda do Fogo Intenso","i":115,"t":"alma","f":"14898"},
+"15395":{"n":"Alma: Espada de Mad. Ancestral","i":115,"t":"alma","f":"14900"},
+"15396":{"n":"Alma: Espada das Lamentações","i":115,"t":"alma","f":"14901"},
+"15397":{"n":"Alma: Espada Shura","i":115,"t":"alma","f":"14902"},
+"15398":{"n":"Alma: Espada Eterna","i":115,"t":"alma","f":"14903"},
+"15399":{"n":"Alma: Espada da Magia Noturna","i":115,"t":"alma","f":"14904"},
+"15400":{"n":"Alma: Espada Aniquiladora","i":115,"t":"alma","f":"14906"},
+"15401":{"n":"Alma: Ilusão","i":115,"t":"alma","f":"14908"},
+"15402":{"n":"Alma: Esperança Perdida","i":115,"t":"alma","f":"14909"},
+"15403":{"n":"Alma: Miragem","i":115,"t":"alma","f":"14910"},
+"15404":{"n":"Alma: Asa de Fogo do Garuda","i":115,"t":"alma","f":"14911"},
+"15405":{"n":"Alma: Esp da Lamentação Malígna","i":115,"t":"alma","f":"14912"},
+"15406":{"n":"Alma: Cajado Imóvel","i":115,"t":"alma","f":"14915"},
+"15407":{"n":"Alma: Roda das Almas","i":115,"t":"alma","f":"14917"},
+"15408":{"n":"Alma: Roda do Destino","i":115,"t":"alma","f":"14918"},
+"15409":{"n":"Alma: Armadura Pesada da Força","i":115,"t":"alma","f":"14923"},
+"15410":{"n":"Alma: Armadura Pesada do Tigre","i":115,"t":"alma","f":"14925"},
+"15411":{"n":"Alma: Armadura Pesada Poshan","i":115,"t":"alma","f":"14926"},
+"15412":{"n":"Alma: Perneira Pesada da Força","i":115,"t":"alma","f":"14929"},
+"15413":{"n":"Alma: Perneira Pesada do Tigre","i":115,"t":"alma","f":"14931"},
+"15414":{"n":"Alma: Perneira Pesada Poshan","i":115,"t":"alma","f":"14932"},
+"15415":{"n":"Alma: Bota Pesada da Força","i":115,"t":"alma","f":"14935"},
+"15416":{"n":"Alma: Bota Pesada do Tigre","i":115,"t":"alma","f":"14937"},
+"15417":{"n":"Alma: Bota Pesada Poshan","i":115,"t":"alma","f":"14938"},
+"15418":{"n":"Alma: Bracelete Pesado da Força","i":115,"t":"alma","f":"14941"},
+"15419":{"n":"Alma: Bracelete Pesado do Tigre","i":115,"t":"alma","f":"14943"},
+"15420":{"n":"Alma: Bracelete Pesado Poshan","i":115,"t":"alma","f":"14944"},
+"15421":{"n":"Alma: Manto da Nevasca","i":115,"t":"alma","f":"14947"},
+"15422":{"n":"Alma: Manto do Espírito do Nada","i":115,"t":"alma","f":"14949"},
+"15423":{"n":"Alma: Manto Wu Kong","i":115,"t":"alma","f":"14950"},
+"15424":{"n":"Alma: Calça da Nevasca","i":115,"t":"alma","f":"14953"},
+"15425":{"n":"Alma: Calça do Espírito do Nada","i":115,"t":"alma","f":"14955"},
+"15426":{"n":"Alma: Calça Wu Kong","i":115,"t":"alma","f":"14956"},
+"15427":{"n":"Alma: Sandália da Nevasca","i":115,"t":"alma","f":"14959"},
+"15428":{"n":"Alma: Sandália da Alma do Nada","i":115,"t":"alma","f":"14961"},
+"15429":{"n":"Alma: Sandália Wu Kong","i":115,"t":"alma","f":"14962"},
+"15430":{"n":"Alma: Bracelete da Nevasca","i":115,"t":"alma","f":"14965"},
+"15431":{"n":"Alma: Bracelete da Alma do Nada","i":115,"t":"alma","f":"14967"},
+"15432":{"n":"Alma: Bracelete Wu Kong","i":115,"t":"alma","f":"14968"},
+"15433":{"n":"Alma: Armadura Leve do Vento","i":115,"t":"alma","f":"14971"},
+"15434":{"n":"Alma: Armadura Leve Lunar","i":115,"t":"alma","f":"14973"},
+"15435":{"n":"Alma: Armadura Leve Tian Xing","i":115,"t":"alma","f":"14974"},
+"15436":{"n":"Alma: Canaleira do Vento","i":115,"t":"alma","f":"14977"},
+"15437":{"n":"Alma: Caneleira Lunar","i":115,"t":"alma","f":"14979"},
+"15438":{"n":"Alma: Caneleira Tian Xing","i":115,"t":"alma","f":"14980"},
+"15439":{"n":"Alma: Bota Leve do Vento","i":115,"t":"alma","f":"14983"},
+"15440":{"n":"Alma: Bota Leve Lunar","i":115,"t":"alma","f":"14985"},
+"15441":{"n":"Alma: Bota Leve Tian Xing","i":115,"t":"alma","f":"14986"},
+"15442":{"n":"Alma: Pulseira do Vento","i":115,"t":"alma","f":"14989"},
+"15443":{"n":"Alma: Pulseira Lunar","i":115,"t":"alma","f":"14991"},
+"15444":{"n":"Alma: Pulseira Tian Xing","i":115,"t":"alma","f":"14992"},
+"15445":{"n":"Alma: Elmo Pesado de Qin Tian","i":115,"t":"alma","f":"14995"},
+"15446":{"n":"Alma: Chapéu do Deus Tambor","i":115,"t":"alma","f":"14997"},
+"15447":{"n":"Alma: Colar da Terra","i":115,"t":"alma","f":"15001"},
+"15448":{"n":"Alma: Colar da Luz do Sol","i":115,"t":"alma","f":"15003"},
+"15449":{"n":"Alma: Colar da Alma dos Ventos","i":115,"t":"alma","f":"15005"},
+"15450":{"n":"Alma: Colar do Espírito Lunar","i":115,"t":"alma","f":"15007"},
+"15451":{"n":"Alma: Colar das Marés","i":115,"t":"alma","f":"15009"},
+"15452":{"n":"Alma: Colar Estelar","i":115,"t":"alma","f":"15011"},
+"15453":{"n":"Alma: Ornamento da Terra","i":115,"t":"alma","f":"15013"},
+"15454":{"n":"Alma: Ornamento da Luz do Sol","i":115,"t":"alma","f":"15015"},
+"15455":{"n":"Alma: Ornamento da Alma do Vento","i":115,"t":"alma","f":"15018"},
+"15456":{"n":"Alma: Ornamento da Alma Lunar","i":115,"t":"alma","f":"15020"},
+"15457":{"n":"Alma: Ornamento das Marés","i":115,"t":"alma","f":"15022"},
+"15458":{"n":"Alma: Ornamento Estelar","i":115,"t":"alma","f":"15024"},
+"15459":{"n":"Alma: Anel do Deus Tambor","i":115,"t":"alma","f":"15027"},
+"15460":{"n":"Alma: Anel da Sepente Ancestral","i":115,"t":"alma","f":"15029"},
+"15321":{"n":"Alma: Faca de Ossos","i":115,"t":"alma","f":"14797"},
+"15322":{"n":"Alma: Lâmina do Gen. Fantasma","i":115,"t":"alma","f":"14798"},
+"15323":{"n":"Alma: Lâmina do Guerreiro","i":115,"t":"alma","f":"14799"},
+"15324":{"n":"Alma: Lâmina do Dragão","i":115,"t":"alma","f":"14800"},
+"15325":{"n":"Alma: Ponta de Shenluo","i":115,"t":"alma","f":"14801"},
+"15326":{"n":"Alma: Lâmina do Poder","i":115,"t":"alma","f":"14802"},
+"15327":{"n":"Alma: Ponta Demoníaca","i":115,"t":"alma","f":"14805"},
+"15328":{"n":"Alma: Ponta Brilhante","i":115,"t":"alma","f":"14806"},
+"15329":{"n":"Alma: Retalhador","i":115,"t":"alma","f":"14807"},
+"15330":{"n":"Alma: Lâmina da Cavalaria","i":115,"t":"alma","f":"14808"},
+"15331":{"n":"Alma: Ponta dos Sonhos","i":115,"t":"alma","f":"14809"},
+"15332":{"n":"Alma: Ponta Escarlate","i":115,"t":"alma","f":"14810"},
+"15333":{"n":"Alma: Lâmina Espiritual Sagrada","i":115,"t":"alma","f":"14812"},
+"15334":{"n":"Alma: Espada da Escuridão","i":115,"t":"alma","f":"14813"},
+"15335":{"n":"Alma: Esdapas Duplas de Shenluo","i":115,"t":"alma","f":"14815"},
+"15336":{"n":"Alma: Espada do Dragão","i":115,"t":"alma","f":"14816"},
+"15337":{"n":"Alma: Machado Esqueleto","i":115,"t":"alma","f":"14819"},
+"15338":{"n":"Alma: Machados Duplos do Trovão","i":115,"t":"alma","f":"14820"},
+"15339":{"n":"Alma: Machado do Arauto","i":115,"t":"alma","f":"14821"},
+"15340":{"n":"Alma: Machados Duplos de Shenluo","i":115,"t":"alma","f":"14822"},
+"15341":{"n":"Alma: Machado Colossal","i":115,"t":"alma","f":"14824"},
+"15342":{"n":"Alma: Machado do Rei Leão","i":115,"t":"alma","f":"14825"},
+"15343":{"n":"Alma: Machado do Farol","i":115,"t":"alma","f":"14826"},
+"15344":{"n":"Alma: Machado do Poder Fantasma","i":115,"t":"alma","f":"14827"},
+"15345":{"n":"Alma: Machado do Demônio","i":115,"t":"alma","f":"14828"},
+"15346":{"n":"Alma: Grande Machado Estelar","i":115,"t":"alma","f":"14829"},
+"15347":{"n":"Alma: Machado Bestial Ancestral","i":115,"t":"alma","f":"14832"},
+"15348":{"n":"Alma: Machado Duplo do Rei","i":115,"t":"alma","f":"14833"},
+"15349":{"n":"Alma: Machado Escarlate","i":115,"t":"alma","f":"14834"},
+"15350":{"n":"Alma: Machado do Poder Sombrio","i":115,"t":"alma","f":"14835"},
+"15351":{"n":"Alma: Martelo do Caos","i":115,"t":"alma","f":"14837"},
+"15352":{"n":"Alma: Lança dos Ossos","i":115,"t":"alma","f":"14839"},
+"15353":{"n":"Alma: Lança Longa de Jade","i":115,"t":"alma","f":"14840"},
+"15354":{"n":"Alma: Lança Quebra-Armaduras","i":115,"t":"alma","f":"14841"},
+"15355":{"n":"Alma: Lança Dente de Sabre","i":115,"t":"alma","f":"14842"},
+"15356":{"n":"Alma: Lança Coração do Demônio","i":115,"t":"alma","f":"14844"},
+"15357":{"n":"Alma: Lança do Dragão","i":115,"t":"alma","f":"14845"},
+"15358":{"n":"Alma: Lança Devoradora de Almas","i":115,"t":"alma","f":"14846"},
+"15359":{"n":"Alma: Lança do Leão Insano","i":115,"t":"alma","f":"14847"},
+"15461":{"n":"Essência do Crepúsculo","i":190,"t":"mat","m":[["797",5],["802",5],["807",5],["817",5]]},
+"15279":{"n":"Pedra do Lar","i":38,"t":"mat"},
+"15256":{"n":"Antiga Espada Ornamental","i":73,"t":"mat"},
+"15308":{"n":"Símbolo do Crepúsculo","i":100,"t":"mat"},
+"15227":{"n":"Lâmina de Qin Tian","i":73,"t":"mat"},
+"15228":{"n":"Tambor da Interferência","i":93,"t":"mat"},
+"15229":{"n":"Fragmento de Esqueleto","i":170,"t":"mat"},
+"15230":{"n":"Fragmento da Armadura Qin Tian","i":135,"t":"mat"},
+"15231":{"n":"Porta Tambores","i":93,"t":"mat"},
+"15232":{"n":"Tentáculo Fantasma","i":197,"t":"mat"},
+"15233":{"n":"Carapaça do Leão Insano","i":102,"t":"mat"},
+"15234":{"n":"Pele da Serpente Ancestral","i":86,"t":"mat"},
+"15235":{"n":"Fragmento da Armadura Dourada","i":196,"t":"mat"},
+"15236":{"n":"Elmo do Tenente Primordial","i":102,"t":"mat"},
+"15237":{"n":"Jóia Negra do Tenente Primordia","i":219,"t":"mat"},
+"15238":{"n":"Caveira das Charadas","i":204,"t":"mat"},
+"15239":{"n":"Carapaça de Qin Tian","i":102,"t":"mat"},
+"15240":{"n":"Grande Tambor Tenaz","i":93,"t":"mat"},
+"15241":{"n":"Garras do Leão Insano","i":195,"t":"mat"},
+"15242":{"n":"Espelho Dourado Fantasma","i":100,"t":"mat"},
+"15243":{"n":"Espinho do Tenente Primordial","i":197,"t":"mat"},
+"15244":{"n":"Sangue da Serpente Ancestral","i":75,"t":"mat"},
+"15245":{"n":"Pedaço da Armadura Dourada","i":38,"t":"mat"},
+"15246":{"n":"Armadura Negra de Feng Wuhen","i":135,"t":"mat"},
+"15247":{"n":"Presa do Grande Símio","i":129,"t":"mat"},
+"15248":{"n":"Garra do Devorador","i":195,"t":"mat"},
+"15249":{"n":"Estandarte de Feng Wushen","i":198,"t":"mat"},
+"15250":{"n":"Couraça do Grande Símio","i":102,"t":"mat"},
+"15251":{"n":"Pele do Devorador","i":197,"t":"mat"},
+"15252":{"n":"Alma da Serpente Ancestral","i":85,"t":"mat"},
+"15253":{"n":"Espírito da Armadura Dourada","i":100,"t":"mat"},
+"15254":{"n":"Luvas de Feng Wuhen","i":102,"t":"mat"},
+"15255":{"n":"Mão do Grande Símio","i":44,"t":"mat"},
+"15257":{"n":"Lâmina Afiada do Leão Insano","i":73,"t":"mat"},
+"15258":{"n":"Armadura de Ferro da Escuridão","i":135,"t":"mat"},
+"15259":{"n":"Protetor do Tenente Primordial","i":162,"t":"mat"},
+"15260":{"n":"Chifre Longo do Escravo Demônio","i":125,"t":"mat"},
+"15261":{"n":"Chifre de Sela Primordial","i":125,"t":"mat"},
+"15262":{"n":"Mão da Mulher Demônio","i":202,"t":"mat"},
+"15263":{"n":"Jóia da Sagrada Mãe","i":154,"t":"mat"},
+"15264":{"n":"Cauda do Grande Símio","i":88,"t":"mat"},
+"15265":{"n":"Pó Estelar","i":118,"t":"mat"},
+"15266":{"n":"Pingente do Rei Fantasma","i":159,"t":"mat"},
+"15267":{"n":"Barba de Ferro do Devorador","i":197,"t":"mat"},
+"15268":{"n":"Carapaça da Grande Besta","i":102,"t":"mat"},
+"15269":{"n":"Roda Prismática","i":203,"t":"mat"},
+"15270":{"n":"Farelo Estelar","i":182,"t":"mat"},
+"15271":{"n":"Chifre de Demônio Ancestral","i":125,"t":"mat"},
+"15272":{"n":"Cinzas de Demônio Ancestral","i":183,"t":"mat"},
+"15273":{"n":"Carapaça do Escravo Fantasma","i":102,"t":"mat"},
+"15274":{"n":"Diadema da Sagrada Mãe","i":203,"t":"mat"},
+"15275":{"n":"Presa Prismática","i":197,"t":"mat"},
+"15276":{"n":"Casco da Grande Besta","i":102,"t":"mat","x":"Há dois materiais com este nome. Confira pelo ícone."},
+"15277":{"n":"Poder do Espírito de Cristal","i":118,"t":"mat"},
+"15278":{"n":"Alma do Demônio Ancião","i":85,"t":"mat"},
+"15280":{"n":"Armadura da Escuridão","i":102,"t":"mat"},
+"15281":{"n":"Lâmina-Machado do Fantasma","i":199,"t":"mat"},
+"15282":{"n":"Ferramentas da Escuridão","i":198,"t":"mat"},
+"15283":{"n":"Coroa da Mulher Demônio","i":99,"t":"mat"},
+"15284":{"n":"Coração de Fogo do Fantasma","i":122,"t":"mat"},
+"15285":{"n":"Pedra Espiritual da Sagrada Mãe","i":182,"t":"mat"},
+"15286":{"n":"Energia da Mulher Demônio","i":118,"t":"mat"},
+"15287":{"n":"Poder do Rei Fantasma","i":183,"t":"mat"},
+"15288":{"n":"Coração da Sagrada Mãe","i":100,"t":"mat"},
+"15289":{"n":"Hálito Negro da Grande Besta","i":118,"t":"mat"},
+"15290":{"n":"Seda Dourada do Rei Fantasma","i":178,"t":"mat"},
+"15291":{"n":"Chifre Rubro da Grande Besta","i":125,"t":"mat"},
+"15292":{"n":"Jóia Verdejante","i":154,"t":"mat"},
+"15293":{"n":"Lâmina Verdejante","i":73,"t":"mat"},
+"15294":{"n":"Casco da Grande Besta","i":118,"t":"mat","x":"Há dois materiais com este nome. Confira pelo ícone."},
+"15295":{"n":"Selo do Ministro","i":38,"t":"mat"},
+"15296":{"n":"Espírito Guerreiro do Rei","i":76,"t":"mat"},
+"15297":{"n":"Chicote de Seda Pura","i":178,"t":"mat"},
+"15298":{"n":"Fonte Espelhada Ilusória","i":105,"t":"mat"},
+"15299":{"n":"Alma da Mulher Demônio","i":85,"t":"mat"},
+"15300":{"n":"Bainha do Rei Fantasma","i":102,"t":"mat"},
+"15301":{"n":"Alma da Grande Besta","i":44,"t":"mat"},
+"15302":{"n":"Destino do Crepúsculo","i":185,"t":"mat"},
+"15303":{"n":"Alma Pura da Escuridão","i":85,"t":"mat"},
+"15304":{"n":"Remorso do Crepúsculo","i":77,"t":"mat"},
+"15305":{"n":"Asas Puras Brilhantes","i":212,"t":"mat"},
+"15306":{"n":"Marca do Senhor das Ilusões","i":38,"t":"mat"},
+"15307":{"n":"Pedra da Terra do Sonho","i":182,"t":"mat"},
+"15309":{"n":"Máscara Dourada","i":218,"t":"mat"},
+"15310":{"n":"Cetro do Crepúsculo","i":74,"t":"mat"},
+"15311":{"n":"Espírito do Céu e da Terra","i":63,"t":"mat"},
+"797":{"n":"Tábua Polida","i":153,"t":"mat"},
+"802":{"n":"Aço Temperado","i":132,"t":"mat"},
+"807":{"n":"Pó de Esmeril","i":141,"t":"mat"},
+"817":{"n":"Carvão de Pedra","i":97,"t":"mat"}};
+const MATS=["15461", "15279", "15256", "15308", "15227", "15228", "15229", "15230", "15231", "15232", "15233", "15234", "15235", "15236", "15237", "15238", "15239", "15240", "15241", "15242", "15243", "15244", "15245", "15246", "15247", "15248", "15249", "15250", "15251", "15252", "15253", "15254", "15255", "15257", "15258", "15259", "15260", "15261", "15262", "15263", "15264", "15265", "15266", "15267", "15268", "15269", "15270", "15271", "15272", "15273", "15274", "15275", "15276", "15277", "15278", "15280", "15281", "15282", "15283", "15284", "15285", "15286", "15287", "15288", "15289", "15290", "15291", "15292", "15293", "15294", "15295", "15296", "15297", "15298", "15299", "15300", "15301", "15302", "15303", "15304", "15305", "15306", "15307", "15309", "15310", "15311", "797", "802", "807", "817"];
+const SETS=[["Rei Leão", 99, "Pesada", ["14928", "14934", "14940", "14946", "15004", "15016"]], ["Asura", 99, "Leve", ["14976", "14982", "14988", "14994", "15012", "15025"]], ["Sábio", 99, "Mágica", ["14952", "14958", "14964", "14970", "15008", "15021"]], ["Rei Insano", 90, "Pesada", ["14927", "14933", "14939", "14945"]], ["General Voador", 90, "Leve", ["14975", "14981", "14987", "14993"]], ["Profeta", 90, "Mágica", ["14951", "14957", "14963", "14969"]]]; // conjuntos do jogo: nome, nível, tipo, peças
+const SLOTS=[['arma','Arma'],['elmo','Elmo'],['corpo','Peitoral'],['perna','Perneira'],['bota','Bota'],['bracelete','Bracelete'],['capa','Capa'],['colar','Colar'],['ornamento','Ornamento'],['anel1','Anel 1'],['anel2','Anel 2']];
+const NPC={arma:'Armas do Crepúsculo',colar:'Jóias do Crepúsculo',ornamento:'Jóias do Crepúsculo',anel:'Jóias do Crepúsculo'};
+const ESS='15461',MAX=99999,CH='dusk-v1',lugar=s=>s.startsWith('anel')?'anel':s;
+const PECAS=Object.keys(I).filter(i=>I[i].t==='peca').sort((a,b)=>I[b].l-I[a].l||a-b);
+const ALMA={};for(const i in I)if(I[i].f)ALMA[I[i].f]=i; // peça -> alma que ela gera
+const $=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const bot=(x,f,c)=>{const b=el('button',c,x);b.type='button';b.onclick=f;return b};
+const icone=(id,t)=>{const e=el('i','ic');e.style.setProperty('--c',I[id].i%16);e.style.setProperty('--l',Math.floor(I[id].i/16));if(t)e.title=I[id].n;e.setAttribute('aria-hidden','true');return e};
+const num=n=>n.toLocaleString('pt-BR'),pl=(n,a,b)=>num(n)+' '+(n===1?a:b),sem=s=>s.normalize('NFD').replace(/[\u0300-\u036f★]/g,'').toLowerCase();
+const inteiro=(v,a,b)=>Math.min(b,Math.max(a,Math.floor(Number(v))||0));
+
+let S={pers:[{nome:'',set:{}}],ativo:0,tenho:{},passo:1,so:false,ess:false};
+try{const g=JSON.parse(localStorage.getItem(CH));if(g&&Array.isArray(g.pers)){
+  S.pers=g.pers.slice(0,6).map(p=>{const set={};for(const[s]of SLOTS){const i=p?.set?.[s];if(I[i]&&I[i].t==='peca'&&I[i].s===lugar(s))set[s]=String(i)}return{nome:String(p?.nome||'').slice(0,20),set}});
+  if(!S.pers.length)S.pers=[{nome:'',set:{}}];S.ativo=inteiro(g.ativo,0,S.pers.length-1);S.passo=inteiro(g.passo,1,4);S.so=!!g.so;S.ess=!!g.ess;
+  for(const k in g.tenho||{})if(I[k]){const n=inteiro(g.tenho[k],0,MAX);if(n)S.tenho[k]=n}}}catch{}
+const salvar=()=>{try{localStorage.setItem(CH,JSON.stringify(S))}catch{}};
+const nomeP=i=>S.pers[i].nome.trim()||'Personagem '+(i+1),qtdP=i=>Object.keys(S.pers[i].set).length;
+const alvos=()=>{const a={};S.pers.forEach((p,i)=>{for(const[s]of SLOTS){const x=p.set[s];if(x)(a[x]=a[x]||[]).push(i)}});return a};
+
+// Da peça mais alta para a mais baixa. Alma que falta vira uma peça a mais para forjar e desmontar.
+function calcular(alvo,tenho){
+  const precisa={},falta={},soma=(i,n)=>{precisa[i]=(precisa[i]||0)+n},resolve=i=>falta[i]=Math.max(0,(precisa[i]||0)-(tenho[i]||0));
+  for(const i in alvo)soma(i,alvo[i].length);
+  for(const i of PECAS){const a=ALMA[i];if(a&&precisa[a])soma(i,resolve(a));
+    if(precisa[i]){const f=resolve(i);for(const[m,q]of I[i].m)soma(m,f*q)}}
+  if(precisa[ESS]){const f=resolve(ESS);if(S.ess)for(const[m,q]of I[ESS].m)soma(m,f*q)}
+  for(const m of MATS)if(precisa[m])resolve(m);
+  return{precisa,falta}}
+
+function ir(n){const tem=S.pers.some((p,i)=>qtdP(i));if(n>2&&!tem)n=2;limpaAviso();S.passo=n;salvar();
+  for(let i=1;i<5;i++){$('s'+i).hidden=i!==n;if(i===n)$('p'+i).setAttribute('aria-current','step');else $('p'+i).removeAttribute('aria-current')}
+  trava();scrollTo(0,0);[,passo1,passo2,passo3,passo4][n]()}
+const trava=()=>{const tem=S.pers.some((p,i)=>qtdP(i));$('p3').disabled=$('p4').disabled=$('ir3').disabled=!tem};
+for(let i=1;i<5;i++)$('p'+i).onclick=()=>ir(i);$('ir3').onclick=()=>ir(3);$('ir4').onclick=()=>ir(4);
+
+function passo1(){
+  $('pers').replaceChildren(...S.pers.map((p,i)=>{const c=el('div','per'),l=el('label','','Nome'),n=el('input','campo'),m=el('div','mini'),a=el('div','ac');
+    n.id='nome'+i;n.maxLength=20;n.placeholder='Personagem '+(i+1);n.value=p.nome;n.autocomplete='off';n.oninput=()=>{p.nome=n.value;salvar()};l.append(n);
+    const its=SLOTS.map(([s])=>p.set[s]).filter(Boolean);m.append(...(its.length?its.map(x=>icone(x,1)):['Nenhuma peça escolhida ainda']));
+    a.append(bot(its.length?'Editar set':'Montar set',()=>{S.ativo=i;ir(2)},'bt cheio'));
+    if(S.pers.length>1)a.append(bot('Remover',()=>{const v=JSON.stringify(S.pers);S.pers.splice(i,1);S.ativo=0;salvar();passo1();trava();avisar('Personagem removido.',()=>{S.pers=JSON.parse(v);passo1();trava()})},'bt'));
+    c.append(l,m,a);return c}));
+  $('mais').disabled=S.pers.length>5;$('mais').textContent=S.pers.length>5?'Limite de 6 personagens':'Adicionar personagem'}
+$('mais').onclick=()=>{S.pers.push({nome:'',set:{}});salvar();passo1();$('nome'+(S.pers.length-1)).focus()};
+
+function passo2(){const p=S.pers[S.ativo];
+  $('quem').replaceChildren(...S.pers.map((_,i)=>{const b=bot(nomeP(i),()=>{S.ativo=i;salvar();passo2()});b.setAttribute('aria-pressed',i===S.ativo);return b}));$('quem').hidden=S.pers.length<2;
+  $('sets').replaceChildren(...SETS.map(([n,l,k,its])=>{const b=bot(n,()=>{const v={...p.set};for(const x of its)p.set[I[x].s]=x;salvar();passo2();avisar(n+' colocado em '+nomeP(S.ativo)+'.',()=>{p.set=v;passo2()})});b.append(el('small','',k+' '+l+' · '+its.length+' peças'));return b}));
+  $('slots').replaceChildren(...SLOTS.map(([s,r])=>{const x=p.set[s],b=bot('',()=>escolher(s,r),x?'tem':''),t=el('span');
+    t.append(el('small','',r),el('b','',x?I[x].n:'Escolher'));if(x)t.append(el('small','',['Nível '+I[x].l,I[x].k].filter(Boolean).join(' · ')));
+    const v=el('span','vazio','+');v.setAttribute('aria-hidden','true');b.append(x?icone(x):v,t);return b}));
+  const t=S.pers.reduce((a,_,i)=>a+qtdP(i),0);$('tot2').textContent=S.pers.length>1?nomeP(S.ativo)+': '+pl(qtdP(S.ativo),'peça','peças')+' · Todos: '+num(t):pl(t,'peça escolhida','peças escolhidas');trava()}
+
+let sel={};
+function escolher(s,r){const todos=PECAS.filter(i=>I[i].s===lugar(s)),ks=[...new Set(todos.map(i=>I[i].k).filter(Boolean))],at=S.pers[S.ativo].set[s],ant=sel[lugar(s)]||{};
+  let n=ant.n||0,k=ks.includes(ant.k)?ant.k:'';$('selT').textContent=r+(S.pers.length>1?' de '+nomeP(S.ativo):'');$('selB').value='';
+  const poe=x=>{const p=S.pers[S.ativo];if(x)p.set[s]=x;else delete p.set[s];salvar();$('sel').close();passo2()};
+  const pinta=()=>{sel[lugar(s)]={n,k};const q=sem($('selB').value.trim());
+    const ch=(v,x,f)=>{const b=bot(x,f);b.setAttribute('aria-pressed',v);return b};
+    $('selN').replaceChildren(...(new Set(todos.map(i=>I[i].l)).size>1?[ch(!n,'Todos',()=>{n=0;pinta()}),...[...new Set(todos.map(i=>I[i].l))].map(l=>ch(n===l,'Nv. '+l,()=>{n=l;pinta()}))]:[]));
+    $('selK').replaceChildren(...(ks.length>1?[ch(!k,'Todos os tipos',()=>{k='';pinta()}),...ks.map(z=>ch(k===z,z,()=>{k=z;pinta()}))]:[]));
+    const l=todos.filter(i=>(!n||I[i].l===n)&&(!k||I[i].k===k)&&sem(I[i].n).includes(q));
+    $('ops').replaceChildren(...(at&&!q?[bot('Deixar vazio',()=>poe())]:[]),...l.map(i=>{const b=bot('',()=>poe(i)),t=el('span','',I[i].n);b.setAttribute('aria-pressed',i===at);t.append(el('small','',['Nível '+I[i].l,I[i].k].filter(Boolean).join(' · ')));b.append(icone(i),t);return b}));
+    if(!l.length)$('ops').append(el('p','','Nenhuma peça com esse filtro.'))};
+  $('selB').oninput=pinta;pinta();$('sel').showModal();$('sel').scrollTop=0}
+$('selX').onclick=()=>$('sel').close();$('sel').onclick=e=>{if(e.target===$('sel'))$('sel').close()};
+
+function passo(id){const d=el('div','passo'),i=el('input'),por=n=>{n=inteiro(n,0,MAX);if(n)S.tenho[id]=n;else delete S.tenho[id];limpaAviso();salvar();S.passo===3?conta3():atualizar()};
+  const a=bot('−',()=>por((S.tenho[id]||0)-1)),b=bot('+',()=>por((S.tenho[id]||0)+1));a.setAttribute('aria-label','Tirar um: '+I[id].n);b.setAttribute('aria-label','Somar um: '+I[id].n);
+  i.type='number';i.min=0;i.inputMode='numeric';i.placeholder='0';i.setAttribute('aria-label','Tenho: '+I[id].n);i.oninput=()=>por(i.value);i.onfocus=()=>i.select();
+  i.onblur=()=>{i.value=S.tenho[id]||'';if(S.so&&S.passo===4)setTimeout(atualizar,150)};d.append(a,i,b);return[d,i]}
+const sinc=(inp,id)=>{const n=S.tenho[id]||0;if(document.activeElement!==inp||inteiro(inp.value,0,MAX)!==n)inp.value=n||''};
+// Tudo que pode entrar na conta deste conjunto de alvos, do zero.
+function grupos(){const al=alvos(),z=calcular(al,{}).precisa,u=i=>z[i];
+  const meio=PECAS.filter(i=>u(i)&&!al[i]);
+  return{al,z,set:PECAS.filter(i=>al[i]),meio,almas:PECAS.map(i=>ALMA[i]).filter(a=>a&&u(a)),mats:MATS.filter(u)}}
+
+let cart={};
+function passo3(){const g=grupos();cart={};$('busca').value='';
+  const bl=(t,d,ids,nota)=>{if(!ids.length)return'';const s=el('section','bloco'),h=el('header'),m=el('div','meu');h.append(el('h3','',t),el('span','',d));
+    for(const i of ids){const c=el('div','cartao'),n=el('span','nm',I[i].n),[p,inp]=passo(i),x=nota(i);if(x)n.append(el('small','',x));c.append(icone(i),n,p);m.append(c);cart[i]={c,inp}}s.append(h,m);return s};
+  $('meus').replaceChildren(...[bl('Peças do set','Já prontas',g.set,i=>'Nível '+I[i].l),bl('Almas','De peças que você já desmontou',g.almas,()=>''),bl('Peças para desmontar','Inteiras, ainda não desmontadas',g.meio,i=>'Nível '+I[i].l),bl('Materiais','Na mochila e no banco',g.mats,i=>I[i].x)].filter(Boolean));
+  filtra();conta3()}
+function filtra(){const t=sem($('busca').value.trim());let n=0;for(const i in cart){const v=sem(I[i].n).includes(t);cart[i].c.hidden=!v;n+=v}
+  for(const s of $('meus').children)s.hidden=![...s.querySelectorAll('.cartao')].some(c=>!c.hidden);
+  $('nada').hidden=!!n;if(!n){const f=Object.keys(I).find(i=>sem(I[i].n).includes(t));$('nada').textContent=f?I[f].n+' não entra na conta destes sets.':'Nada com esse nome nas receitas Dusk.'}}
+$('busca').oninput=filtra;
+function conta3(){let c={peca:0,alma:0,mat:0};for(const i in cart){const n=S.tenho[i]||0;c[I[i].t]+=n;cart[i].c.classList.toggle('tem',!!n);sinc(cart[i].inp,i)}
+  const p=[];if(c.peca)p.push(pl(c.peca,'peça','peças'));if(c.alma)p.push(pl(c.alma,'alma','almas'));if(c.mat)p.push(pl(c.mat,'material','materiais'));
+  $('marcados').textContent=p.length?'Marcado: '+p.join(', '):'Nada marcado ainda';$('ir4').textContent=p.length?'Calcular o que falta':'Não tenho nada, calcular do zero'}
+
+let lin={},G;
+function passo4(){G=grupos();lin={};const ls=[];$('so').checked=S.so;$('ess').checked=S.ess;
+  const quad=(c,t)=>{const d=el('div','q '+c),b=el('b');d.append(el('small','',t),b);return[d,b]};
+  const linha=(i,pq,rec)=>{const r=el('div','item'),t=el('div','txt'),nt=el('span','nota');t.append(el('div','nm',I[i].n));if(pq)t.append(el('div','pq',pq));
+    if(rec){const c=el('div','rec');for(const[m,q]of rec){const x=el('span');x.append(icone(m),(q>1?q+' ':'')+I[m].n);c.append(x)}t.append(c)}
+    t.append(nt);const[pe,pb]=quad('precisa','Precisa'),[fa,fb]=quad('falta','Falta'),[st,inp]=passo(i),te=el('div','q tenho');te.append(el('small','','Tenho'),st);
+    r.append(icone(i),t,pe,te,fa);lin[i]={r,nt,pb,fb,inp};return r};
+  const bl=(t,d,rs)=>{if(!rs.length)return;const s=el('section','bloco'),h=el('header');h.append(el('h3','',t),el('span','',d));s.append(h,...rs);ls.push(s)};
+  const usa=a=>PECAS.filter(i=>G.z[i]&&I[i].m.some(([m])=>m===a)).map(i=>I[i].n).join(', ');
+  const pecas=[...G.set,...G.meio];
+  for(const l of[...new Set(pecas.map(i=>I[i].l))].sort((a,b)=>b-a))bl('Peças de nível '+l,'',pecas.filter(i=>I[i].l===l).map(i=>{
+    const a=ALMA[i]&&G.z[ALMA[i]],q=[];if(G.al[i])q.push('Para '+G.al[i].map(nomeP).join(', '));if(a)q.push((q.length?'e também para desmontar':'Para desmontar')+': a alma vai em '+usa(ALMA[i]));
+    return linha(i,q.join(' '),I[i].m)}));
+  bl('Almas','Cada peça desmontada dá 1 alma',G.almas.map(a=>linha(a,'Desmonte '+I[I[a].f].n)));
+  bl('Materiais','',G.mats.map(m=>linha(m,I[m].x||'',m===ESS&&S.ess?I[m].m:null)));
+  $('lista').replaceChildren(...ls);atualizar()}
+function atualizar(){const{precisa,falta}=calcular(G.al,S.tenho),z=G.z,z0=calcular(G.al,{}).falta;
+  for(const i in lin){const l=lin[i],p=precisa[i]||0,f=falta[i]||0,menos=(z[i]||0)-p,sobra=(S.tenho[i]||0)-p,nt=[];
+    l.pb.textContent=num(p);l.fb.textContent=f?num(f):'✓';l.r.classList.toggle('ok',!f);sinc(l.inp,i);
+    if(menos>0)nt.push(p?'Eram '+num(z[i])+', '+pl(menos,'já descontado','já descontados'):'Não precisa mais: já coberto');if(sobra>0)nt.push(sobra>1?'sobram '+num(sobra):'sobra 1');
+    l.nt.textContent=nt.join(' · ');l.nt.hidden=!nt.length;l.r.hidden=S.so&&!f&&!l.r.contains(document.activeElement)}
+  for(const s of $('lista').children)s.hidden=![...s.querySelectorAll('.item')].some(x=>!x.hidden);
+  const sp=o=>PECAS.reduce((a,i)=>a+(o[i]||0),0),fj=sp(falta),f0=sp(z0),pc=fj?Math.min(99,Math.floor(100*(1-fj/f0))):100;
+  $('barra').firstChild.style.width=pc+'%';$('barra').setAttribute('aria-valuenow',pc);
+  const ds=G.almas.reduce((a,i)=>a+(falta[i]||0),0),ns=fj?[[pc+'%','do caminho feito'],[num(fj),fj===1?'peça para forjar':'peças para forjar'],[num(ds),ds===1?'para desmontar':'para desmontar'],[num(falta[ESS]||0),'Essências do Crepúsculo faltando']]:[['Pronto!','Todas as peças escolhidas já estão feitas.']];
+  $('numeros').replaceChildren(...ns.map(([a,b])=>{const s=el('span');s.append(el('b','',a),' '+b);return s}));
+  const resto={...S.tenho};
+  $('cada').replaceChildren(...S.pers.map((p,i)=>{if(!qtdP(i))return'';let ok=0;const d=el('div'),m=el('div','mini');
+    for(const[s]of SLOTS){const x=p.set[s];if(!x)continue;const e=icone(x,1);if(resto[x]>0){resto[x]--;ok++;e.classList.add('ja')}m.append(e)}
+    d.append(el('b','',nomeP(i)),el('small','',ok+' de '+pl(qtdP(i),'peça pronta','peças prontas')),m);return d}).filter(Boolean));
+  const li=[],add=(i,t,n,b,f)=>{const l=el('li'),s=el('span','',I[i].n);s.append(el('small','',t+(n>1?' · dá para fazer '+num(n):'')));const x=bot(b,f,'bt cheio');x.setAttribute('aria-label',b+': '+I[i].n);l.append(icone(i),s,x);li.push(l)};
+  for(const i of[...PECAS,...(S.ess?[ESS]:[])])if(falta[i]){const k=Math.min(falta[i],...I[i].m.map(([m,q])=>Math.floor((S.tenho[m]||0)/q)));if(k>0)add(i,i===ESS?'Forjar':'Forjar no NPC '+(NPC[I[i].s]||'Defesas do Crepúsculo'),k,'Forjei 1',()=>fiz(i))}
+  for(const a of G.almas){const f=I[a].f,k=Math.min(falta[a]||0,(S.tenho[f]||0)-(G.al[f]||[]).length);if(k>0)add(f,'Desmontar para pegar a alma',k,'Desmontei 1',()=>desm(a))}
+  $('pronto').hidden=!li.length;$('pronto').querySelector('ul').replaceChildren(...li)}
+const tira=(i,q)=>{S.tenho[i]-=q;if(!S.tenho[i])delete S.tenho[i]},poe=i=>S.tenho[i]=(S.tenho[i]||0)+1;
+const volta=()=>{const v={...S.tenho};return()=>{S.tenho=v;atualizar()}};
+function fiz(i){const v=volta();for(const[m,q]of I[i].m)tira(m,q);poe(i);salvar();atualizar();avisar(I[i].n+' anotado. Materiais descontados.',v)}
+function desm(a){const v=volta();tira(I[a].f,1);poe(a);salvar();atualizar();avisar(I[a].n+' anotada.',v)}
+$('so').onchange=e=>{S.so=e.target.checked;salvar();atualizar()};$('ess').onchange=e=>{S.ess=e.target.checked;salvar();passo4()};
+$('zerar').onclick=()=>{if(!Object.keys(S.tenho).length)return;const v=volta();S.tenho={};salvar();atualizar();avisar('Tudo zerado. Os sets continuam.',v)};
+let desfaz=null,tempo;
+function limpaAviso(){clearTimeout(tempo);$('aviso').hidden=true;desfaz=null}
+function avisar(t,f){limpaAviso();desfaz=f;$('aviso').firstChild.textContent=t;$('aviso').hidden=false;tempo=setTimeout(limpaAviso,8000)}
+$('aviso').lastChild.onclick=()=>{const f=desfaz;limpaAviso();if(f){f();salvar()}};
+ir(S.passo);
+</script>
+</body>
+</html>
