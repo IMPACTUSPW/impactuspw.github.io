@@ -96,7 +96,18 @@ body{padding:18px 14px 96px}h1{font-size:24px}h3{font-size:20px}
 }
 .cols{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px;align-items:start;margin-top:18px}
 .col h2{font-size:20px;padding-bottom:10px;border-bottom:1px solid var(--linha)}.grupo h3{font-size:16px;margin-top:18px}
-.forja{display:flex;align-items:center;gap:12px;margin-top:8px;padding:12px;border:1px solid var(--linha);border-radius:10px;background:var(--caixa);cursor:pointer}
+.forja{position:relative;margin-top:8px;border:1px solid var(--linha);border-radius:10px;background:var(--caixa)}
+.topo{display:flex;align-items:center;gap:8px;padding:6px 12px 6px 4px}
+.marca{display:grid;place-items:center;flex:none;width:44px;height:48px;cursor:pointer}
+.abre{display:flex;flex:1;min-width:0;align-items:center;gap:12px;padding:6px 0;cursor:pointer}.seta{flex:none;color:var(--ouro);font-size:13px;white-space:nowrap}
+.receita{border-top:1px solid var(--linha);padding:8px 12px 10px;user-select:text;cursor:auto}.receita small{display:block;color:var(--suave);margin-bottom:4px}
+.ing{display:flex;align-items:center;gap:10px;padding:4px 0}.ing b{flex:none;min-width:44px;text-align:right}.ing .nome{flex:1;min-width:0;user-select:all}
+.copia{flex:none;min-height:36px;padding:0 12px;border:1px solid var(--linha);border-radius:8px;background:transparent;color:var(--ouro);cursor:pointer}
+.selo{position:absolute;inset:0;display:none;place-items:center;border-radius:10px;background:rgba(36,132,72,.92);color:#fff;font-size:24px;font-weight:800;pointer-events:none}
+.selo.des{background:rgba(150,90,30,.92)}
+.forja.anima{animation:pulo 1.4s ease}.forja.anima .selo{display:grid;animation:selo 1.4s ease forwards}
+@keyframes pulo{0%{transform:scale(1)}12%{transform:scale(1.04);box-shadow:0 0 0 4px var(--ok)}30%{transform:scale(1)}80%{box-shadow:0 0 0 2px var(--ok)}100%{box-shadow:none}}
+@keyframes selo{0%{opacity:0;transform:scale(.7)}12%{opacity:1;transform:scale(1)}70%{opacity:1}100%{opacity:0}}
 .forja input{width:26px;height:26px;flex:none;accent-color:#3f9d5a}.forja .txt{flex:1;min-width:0;line-height:1.35}.forja span span{display:block}
 .forja .nm{font-weight:600}.forja .pq,.forja .ob{font-size:13px;color:var(--suave)}.forja.ok{border-color:#2f6a4a;background:#10201a}.forja.ok .nm{text-decoration:line-through;color:var(--suave)}
 .lado{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;scrollbar-gutter:stable;scrollbar-width:thin;padding-right:18px}
@@ -106,7 +117,7 @@ body{padding:18px 14px 96px}h1{font-size:24px}h3{font-size:20px}
 @media (max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}.lado{position:static;max-height:none;padding-right:0}}
 #s3 .chips{margin-top:16px}#s3 .slots .minha:not(.tem){opacity:.55}#s3 .slots .minha:not(.tem) .ic{filter:grayscale(1)}
 #s3 .slots .minha.tem{border:2px solid var(--ok);background:#10201a;box-shadow:0 0 14px #8fd19e55}
-@media (prefers-reduced-motion:reduce){.barra i{transition:none}}
+@media (prefers-reduced-motion:reduce){.barra i{transition:none}.forja.anima{animation:none}.forja.anima .selo{animation:none}}
 </style>
 </head>
 <body>
@@ -1610,11 +1621,17 @@ let G,fr=[],mat={};
 function prontas(){const resto={...S.tenho},r=S.pers.map(()=>({}));
   for(const so of[true,false])S.pers.forEach((p,i)=>{for(const[s]of SLOTS){const x=p.set[s];if(x&&!r[i][s]&&(!so||p.feito?.[s])&&resto[x]>0){resto[x]--;r[i][s]=true}}});return r}
 function passo4(){G=grupos();fr=[];mat={};$('so').checked=S.so;$('ess').checked=S.ess;$('lEss').hidden=!G.z[ESS];
-  const item=(i,pq,marcar,estado)=>{const r=el('label','forja'),c=el('input'),t=el('span','txt');c.type='checkbox';
+  const item=(i,pq,marcar,estado)=>{const r=el('div','forja'),c=el('input'),t=el('span','txt'),topo=el('div','topo'),lb=el('label','marca'),ab=el('div','abre'),
+    seta=el('span','seta','Receita ▾'),rec=el('div','receita'),selo=el('div','selo');c.type='checkbox';c.setAttribute('aria-label','Marcar como feito: '+I[i].n);
     t.append(el('span','nm',I[i].n),el('span','pq',pq));if(I[i].v)t.append(el('span','ob','A forja também pode dar '+I[i].v[0]+' ou '+I[i].v[1]+'.'));
-    c.onchange=()=>marcar(c.checked);r.append(c,icone(i),t);fr.push({r,c,estado});return r};
+    c.onchange=()=>marcar(c.checked);lb.append(c);selo.setAttribute('aria-hidden','true');rec.hidden=true;
+    ab.tabIndex=0;ab.setAttribute('role','button');ab.setAttribute('aria-expanded','false');
+    const abre=()=>{if(!rec.childNodes.length)receita(i,rec);rec.hidden=!rec.hidden;ab.setAttribute('aria-expanded',!rec.hidden);seta.textContent=rec.hidden?'Receita ▾':'Fechar ▴'};
+    ab.onclick=()=>{if(!String(getSelection()))abre()};ab.oncontextmenu=e=>{if(String(getSelection()))return;e.preventDefault();abre()};
+    ab.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();abre()}};
+    ab.append(icone(i),t,seta);topo.append(lb,ab);r.append(topo,rec,selo);fr.push({r,c,estado,selo});return r};
   const bl=(t,rs)=>{const s=el('section','grupo');s.append(el('h3','',t),...rs);return s};
-  const itens=el('div','col'),lado=el('aside','col lado');itens.append(el('h2','','O que falta fazer'));
+  const itens=el('div','col'),lado=el('aside','col lado');itens.append(el('h2','','O que falta fazer'),el('p','','Clique no item para ver a receita. Marque o quadradinho quando fizer.'));
   const antes=[];for(const i of PECAS.filter(i=>ALMA[i]&&G.z[ALMA[i]]).reverse()){const a=ALMA[i],n=G.z[a],usa=PECAS.filter(x=>G.z[x]&&I[x].m.some(([m])=>m===a)).map(x=>I[x].n).join(', ');
     for(let k=0;k<n;k++)antes.push(item(i,(n>1?(k+1)+' de '+n+' · ':'')+'Forjar e desmontar: a alma vai em '+usa,v=>v?desmontar(a):remontar(a),
       f=>{const ok=k<n-(f[a]||0);return{ok,trava:ok&&!S.feitos.some(x=>x.i===i&&S.tenho[a]>0)}}))}
@@ -1625,8 +1642,17 @@ function passo4(){G=grupos();fr=[];mat={};$('so').checked=S.so;$('ess').checked=
   for(const m of G.mats){const d=el('div','mt'),t=el('span','',I[m].n),b=el('b');if(I[m].x)d.title=I[m].x;d.append(icone(m),b,t);lado.append(d);mat[m]={d,b}}
   lado.append(el('p','','Já descontado o que você informou no passo 3.'));
   $('lista').replaceChildren(itens,lado);atualizar()}
+function copiar(texto,bt,alvo){const ok=()=>{bt.textContent='Copiado ✓';setTimeout(()=>bt.textContent='Copiar',1500)},
+    sel=()=>{getSelection().selectAllChildren(alvo);try{if(document.execCommand('copy'))ok()}catch{}};
+  navigator.clipboard?navigator.clipboard.writeText(texto).then(ok,sel):sel()}
+function receita(i,rec){const linha=(m,q)=>{const d=el('div','ing'),n=el('span','nome',I[m].n),b=el('button','copia','Copiar');b.type='button';b.onclick=()=>copiar(I[m].n,b,n);
+    d.append(el('b','',q?num(q)+'×':''),icone(m),n,b);return d};
+  rec.append(el('small','','O item'),linha(i,0),el('small','','Para forjar 1, você usa'),...I[i].m.map(([m,q])=>linha(m,q)))}
 function atualizar(){const{falta}=calcular(G.al,S.tenho),z0=calcular(G.al,{}).falta,pr=prontas();
-  for(const{r,c,estado}of fr){const e=estado(falta,pr);c.checked=e.ok;c.disabled=!!e.trava;r.classList.toggle('ok',e.ok);r.hidden=S.so&&e.ok}
+  for(const f of fr){const{r,c,estado,selo}=f,e=estado(falta,pr);c.checked=e.ok;c.disabled=!!e.trava;r.classList.toggle('ok',e.ok);
+    if(f.antes!==undefined&&f.antes!==e.ok){selo.textContent=e.ok?'✓ Feito!':'Desmarcado';selo.classList.toggle('des',!e.ok);
+      r.classList.remove('anima');void r.offsetWidth;r.classList.add('anima');clearTimeout(f.t);f.t=setTimeout(()=>{r.classList.remove('anima');atualizar()},1400)}
+    f.antes=e.ok;r.hidden=S.so&&e.ok&&!r.classList.contains('anima')}
   for(const s of $('lista').querySelectorAll('.grupo'))s.hidden=![...s.querySelectorAll('.forja')].some(x=>!x.hidden);
   for(const m in mat){const f=falta[m]||0;mat[m].b.textContent=f?num(f):'✓';mat[m].d.classList.toggle('ok',!f);mat[m].d.hidden=S.so&&!f}
   const sp=o=>PECAS.reduce((a,i)=>a+(o[i]||0),0),fj=sp(falta),f0=sp(z0),pc=fj?Math.min(99,Math.floor(100*(1-fj/f0))):100;
