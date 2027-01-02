@@ -153,8 +153,16 @@ header{padding:52px 5% 56px!important}
       <button type="button" class="filtro" data-cat="Visual" aria-pressed="false" style="min-height:44px;padding:8px 22px;border-radius:24px;border:1px solid #b8934a;font-weight:600;font-size:14px">Visual</button>
     </div>
     <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px">
+      <button type="button" class="opcao" data-n="26" data-cat="Combate" aria-pressed="false" style="flex-direction:column;padding:0;text-align:left;border-radius:10px;overflow:hidden;background:#131218;color:#eceae4">
+          <span style="display:block;position:relative;width:100%"><video class="previa" muted loop playsinline preload="none" poster="img/feiticeira.jpg" src="img/feiticeira.mp4" aria-label="Habilidades da Feiticeira Remasterizada" style="display:block;width:100%;aspect-ratio:4/3;object-fit:cover;pointer-events:none"></video><span style="position:absolute;top:10px;left:10px;padding:4px 10px;border:1px solid #f4d68a;border-radius:12px;background:rgba(20,17,13,.85);color:#f4d68a;font-size:12px;font-weight:600">Só na Premium</span><span style="position:absolute;top:10px;right:10px;padding:4px 10px;border-radius:12px;background:#c2410c;color:#fff;font-size:12px;font-weight:800">🔥 Destaque</span></span>
+          <span style="display:flex;justify-content:space-between;gap:10px;align-items:center;padding:12px 14px;font-size:14px">
+            <b>Habilidades da Feiticeira Remasterizada</b>
+            <span style="flex:none;padding:3px 10px;border-radius:12px;font-size:12px;font-weight:800;" class="tag">Adicionar</span>
+          </span>
+          <span style="display:block;padding:0 14px 14px;font-size:13px;line-height:1.5;color:#bdbbb4">Os efeitos das habilidades da Feiticeira foram refeitos, com visual novo em cada magia. Veja a prévia acima.</span>
+        </button>
       <button type="button" class="opcao" data-n="23" data-cat="Combate" aria-pressed="false" style="flex-direction:column;padding:0;text-align:left;border-radius:10px;overflow:hidden;background:#131218;color:#eceae4">
-          <span style="display:block;position:relative;width:100%"><img loading="lazy" src="img/muralha.jpg" alt="Muralha da TW transparente" style="display:block;width:100%;aspect-ratio:4/3;object-fit:cover"><span style="position:absolute;top:10px;left:10px;padding:4px 10px;border:1px solid #f4d68a;border-radius:12px;background:rgba(20,17,13,.85);color:#f4d68a;font-size:12px;font-weight:600">Só na Premium</span></span>
+          <span style="display:block;position:relative;width:100%"><img loading="lazy" src="img/muralha.jpg" alt="Muralha da TW transparente" style="display:block;width:100%;aspect-ratio:4/3;object-fit:cover"><span style="position:absolute;top:10px;left:10px;padding:4px 10px;border:1px solid #f4d68a;border-radius:12px;background:rgba(20,17,13,.85);color:#f4d68a;font-size:12px;font-weight:600">Só na Premium</span><span style="position:absolute;top:10px;right:10px;padding:4px 10px;border-radius:12px;background:#c2410c;color:#fff;font-size:12px;font-weight:800">🔥 Destaque</span></span>
           <span style="display:flex;justify-content:space-between;gap:10px;align-items:center;padding:12px 14px;font-size:14px">
             <b>Muralha da TW transparente</b>
             <span style="flex:none;padding:3px 10px;border-radius:12px;font-size:12px;font-weight:800;" class="tag">Adicionar</span>
@@ -162,7 +170,7 @@ header{padding:52px 5% 56px!important}
           <span style="display:block;padding:0 14px 14px;font-size:13px;line-height:1.5;color:#bdbbb4">A muralha da guerra de territórios fica translúcida: você vê o que acontece do outro lado sem perder a noção de onde ela está.</span>
         </button>
       <button type="button" class="opcao" data-n="22" data-cat="Visual" aria-pressed="false" style="flex-direction:column;padding:0;text-align:left;border-radius:10px;overflow:hidden;background:#131218;color:#eceae4">
-          <span style="display:block;position:relative;width:100%"><img loading="lazy" src="img/arvores.jpg" alt="Árvores transparentes" style="display:block;width:100%;aspect-ratio:4/3;object-fit:cover"><span style="position:absolute;top:10px;left:10px;padding:4px 10px;border:1px solid #f4d68a;border-radius:12px;background:rgba(20,17,13,.85);color:#f4d68a;font-size:12px;font-weight:600">Só na Premium</span></span>
+          <span style="display:block;position:relative;width:100%"><img loading="lazy" src="img/arvores.jpg" alt="Árvores transparentes" style="display:block;width:100%;aspect-ratio:4/3;object-fit:cover"><span style="position:absolute;top:10px;left:10px;padding:4px 10px;border:1px solid #f4d68a;border-radius:12px;background:rgba(20,17,13,.85);color:#f4d68a;font-size:12px;font-weight:600">Só na Premium</span><span style="position:absolute;top:10px;right:10px;padding:4px 10px;border-radius:12px;background:#c2410c;color:#fff;font-size:12px;font-weight:800">🔥 Destaque</span></span>
           <span style="display:flex;justify-content:space-between;gap:10px;align-items:center;padding:12px 14px;font-size:14px">
             <b>Árvores transparentes</b>
             <span style="flex:none;padding:3px 10px;border-radius:12px;font-size:12px;font-weight:800;" class="tag">Adicionar</span>
@@ -434,6 +442,9 @@ cards.forEach(c=>c.addEventListener('click',()=>{marcar(c,c.getAttribute('aria-p
 todas.addEventListener('click',()=>{const on=!cards.every(c=>c.getAttribute('aria-pressed')==='true');cards.forEach(c=>marcar(c,on));contar();});
 filtros.forEach(f=>f.addEventListener('click',()=>{filtros.forEach(x=>x.setAttribute('aria-pressed',x===f));
   cards.forEach(c=>c.hidden=f.dataset.cat!=='Todas'&&c.dataset.cat!==f.dataset.cat);}));
+// prévias em vídeo só tocam quando estão na tela
+const vi=new IntersectionObserver(l=>l.forEach(x=>x.isIntersecting?x.target.play().catch(()=>{}):x.target.pause()),{threshold:.25});
+document.querySelectorAll('.previa').forEach(v=>{v.muted=true;vi.observe(v);});
 // pedido da Premium
 const API='https://impactus-premium.phelipebittencourt001.workers.dev', pedido=document.getElementById('pedido'), resposta=document.getElementById('resposta');
 const escolhidas=()=>cards.filter(c=>c.getAttribute('aria-pressed')==='true').map(c=>Number(c.dataset.n)).sort((a,b)=>a-b);
